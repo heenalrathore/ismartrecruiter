@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>iSmartRecruit Replica — Project Research &amp; Handover</title>
+<link rel="stylesheet" href="handover.css">
+</head>
+<body>
+
+<!-- ============================================================ COVER -->
+<div class="cover">
+  <div class="kicker">Project Research &amp; Technical Handover</div>
+  <h1 class="covertitle">iSmartRecruit Replica</h1>
+  <p class="subtitle">A complete, build-ready study of an AI-first recruitment-software
+  marketing website — architecture, content engine, data flow, workflows, diagrams and roadmap.</p>
+  <div class="rule"></div>
+  <div class="metablock">
+    <div><b>Project</b> iSmartRecruit Replica (marketing site)</div>
+    <div><b>Type</b> Static marketing website — Next.js 15 App Router</div>
+    <div><b>Version</b> 0.1.0 (private)</div>
+    <div><b>Source</b> <span class="mono">c:\Users\HP\Digital_Hammerr\ismartrecruiter</span></div>
+    <div><b>Scale</b> 54 source files &middot; ~6,100 LOC &middot; 14 routes</div>
+    <div><b>Prepared</b> 21 July 2026</div>
+    <div><b>Audience</b> A developer with zero prior knowledge who must understand,<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+    run, extend, rebuild and ship the project from this document alone.</div>
+  </div>
+</div>
+
+<!-- ============================================================ TOC -->
+<div class="toc">
+  <h1>Contents</h1>
+  <ol>
+    <li><span class="n">00</span><span class="t">Start Here — orientation, the 60-second version, what to read</span></li>
+    <li><span class="n">01</span><span class="t">Project Overview — what it is, objectives, features, tech stack, architecture</span></li>
+    <li><span class="n">02</span><span class="t">Folder Structure — directory tree, file purposes, assets inventory</span></li>
+    <li><span class="n">03</span><span class="t">Information Architecture &amp; Routes — the 14 routes, route tree, SEO surface</span></li>
+    <li><span class="n">04</span><span class="t">Frontend Architecture — RSC model, component taxonomy, design tokens, accessibility</span></li>
+    <li><span class="n">05</span><span class="t">Content Layer &amp; Rendering Engine — the single source of truth, template collapsing</span></li>
+    <li><span class="n">06</span><span class="t">Data &amp; Storage — why there is no database; the in-memory store; record shapes</span></li>
+    <li><span class="n">07</span><span class="t">API &amp; Module Reference — the two endpoints, shared validation, sequence flow</span></li>
+    <li><span class="n">08</span><span class="t">Third-Party Integrations &amp; Dependencies — the eight runtime packages</span></li>
+    <li><span class="n">09</span><span class="t">Installation &amp; Running — prerequisites, scripts, the dev loop</span></li>
+    <li><span class="n">10</span><span class="t">Deployment — static + serverless hosting, build pipeline, git state</span></li>
+    <li><span class="n">11</span><span class="t">Testing Guide — honest status and a complete manual test plan</span></li>
+    <li><span class="n">12</span><span class="t">Security &amp; Privacy — validation, XSS posture, trust boundary, supply chain</span></li>
+    <li><span class="n">13</span><span class="t">Workflows &amp; Diagrams — architecture, data flow, sequence, user flow, dependencies</span></li>
+    <li><span class="n">14</span><span class="t">Known Issues, Content Drift &amp; Roadmap — what to fix and what to build next</span></li>
+    <li><span class="n">15</span><span class="t">Build-It-Yourself &amp; Maintenance Guide — rebuild recipe, conventions, recipes</span></li>
+  </ol>
+</div>
+
+<!-- ============================================================ 00 -->
+<section class="section">
+<h1>00 — Start Here</h1>
+
+<p class="lede">This document is a self-contained research and build reference for the
+<strong>iSmartRecruit Replica</strong>. It assumes zero prior knowledge and is written so that one
+person can understand the whole system, reason about every design decision, and rebuild or extend it
+without reading the source line by line.</p>
+
+<div class="callout">
+<span class="h">⚠️ Read this first — what the project actually is</span>
+<p>iSmartRecruit Replica is a <strong>static marketing website</strong> — a structural and visual replica
+of the commercial site <span class="mono">ismartrecruit.com</span>, built as a learning/portfolio exercise
+with Next.js 15. It <strong>describes</strong> an AI-first recruitment platform; it does not
+<strong>implement</strong> one. The &ldquo;AI agents,&rdquo; &ldquo;semantic matching&rdquo; and
+&ldquo;MCP connector&rdquo; that appear across the interface are <strong>editorial copy stored as typed
+data</strong> — there is no machine-learning model, no inference, no language-model call, no backend, and
+no database anywhere in the codebase. Every design claim in this handover reflects the code as actually
+built and verified, not the marketing surface.</p>
+</div>
+
+<h2>The 60-second version</h2>
+<p>The whole application is a Next.js 15 App-Router site: <strong>14 page routes</strong> and
+<strong>2 form-handling API routes</strong>, rendered from <strong>54 source files</strong>
+(~6,100 lines). Almost everything renders on the server as static HTML; only six small components run in
+the browser. The defining architectural idea is a <strong>single source of truth</strong>: one file,
+<span class="mono">src/lib/content.ts</span>, holds <strong>every</strong> string, price, testimonial and
+navigation link the site displays (36 typed exports). Pages and components never hard-code copy — they read
+it from that module. A second idea, <strong>template collapsing</strong>, means six structurally identical
+product/solution pages are all rendered by one 170-line component and reduced to ~137-line data files.
+There is no persistence: the two forms validate with a shared Zod schema and drop submissions into an
+in-memory array that resets on restart.</p>
+
+<h2>Two things to know immediately</h2>
+<ol>
+<li><strong>The interface talks about AI; the codebase contains none.</strong> The seven named
+&ldquo;agents&rdquo; (Aira, Sam, Hector, Victor, Martha, Peter, Grace) are four-field objects. Read this as
+a <em>content-driven marketing site</em>, and §14 for the honest inventory.</li>
+<li><strong>The project is untracked by git.</strong> It sits inside a larger multi-project folder
+(<span class="mono">Digital_Hammerr</span>) and has no commit history of its own. §10 explains how to give
+it a clean dedicated repository before shipping.</li>
+</ol>
+
+<h2>How to navigate this package</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>If you want to&hellip;</th><th>Read</th></tr></thead>
+  <tbody>
+    <tr><td>Understand what the project is and why</td><td>§01 Project Overview</td></tr>
+    <tr><td>Find any file and know its job</td><td>§02 Folder Structure</td></tr>
+    <tr><td>See every URL and how pages are organised</td><td>§03 Information Architecture &amp; Routes</td></tr>
+    <tr><td>Understand the rendering model and components</td><td>§04 Frontend Architecture</td></tr>
+    <tr><td>Understand the <em>core engineering idea</em> (content + templates)</td><td>§05 Content Layer &amp; Rendering Engine</td></tr>
+    <tr><td>Know where data lives</td><td>§06 Data &amp; Storage</td></tr>
+    <tr><td>Call or extend the form endpoints</td><td>§07 API &amp; Module Reference</td></tr>
+    <tr><td>Run it locally</td><td>§09 Installation &amp; Running</td></tr>
+    <tr><td>Ship it</td><td>§10 Deployment</td></tr>
+    <tr><td>See the whole system as pictures</td><td>§13 Workflows &amp; Diagrams</td></tr>
+    <tr><td>Rebuild it from scratch</td><td>§15 Build-It-Yourself &amp; Maintenance Guide</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Scope of this document</h2>
+<p>This is a <strong>research &amp; architecture dossier</strong>, not a source-code dump. It contains the
+complete design, structure, data model, workflows, diagrams and rebuild instructions needed to reproduce
+the project. Small illustrative snippets appear where they clarify a decision, but the full source lives in
+the repository and is not reproduced here.</p>
+
+<div class="callout neutral">
+<span class="h">Verified facts at a glance</span>
+<p>54 source files (42 <span class="mono">.tsx</span>, 11 <span class="mono">.ts</span>,
+1 <span class="mono">.css</span>) &middot; ~6,100 LOC &middot; 14 page routes + 2 API routes &middot;
+25 components (6 client-side, 24%) &middot; 36 content exports &middot; 27 shared types &middot;
+8 runtime dependencies &middot; 3 test files / 10 cases &middot; 0 database &middot; 0 CI/CD config.</p>
+</div>
+</section>
+
+<!-- ============================================================ 01 -->
+<section class="section">
+<h1>01 — Project Overview</h1>
+
+<h2>1. What it is</h2>
+<p>iSmartRecruit Replica is a <strong>browser-facing marketing website</strong> for a fictional (replica)
+recruitment-software product. Its purpose is to present the product — features, AI story, pricing,
+customer proof, and a demo-request funnel — exactly as a modern B2B SaaS marketing site would, and to do so
+with a clean, strongly-typed, framework-idiomatic Next.js codebase.</p>
+<p>It began life as a generic recruitment-SaaS starter (&ldquo;RecruitPilot&rdquo;) and was rebuilt into an
+iSmartRecruit replica: the reusable component primitives were kept, and the palette, copy, information
+architecture and page set were entirely replaced. A few fossil names from that origin survive (see §14).</p>
+
+<h2>2. Objectives</h2>
+<ul>
+<li>Reproduce the structure and visual language of a commercial recruitment-software marketing site.</li>
+<li>Demonstrate a <strong>content-driven architecture</strong> where all copy is centralised, typed, and
+impossible to let drift structurally.</li>
+<li>Use the Next.js App Router idiomatically: server components by default, static generation, minimal
+client JavaScript.</li>
+<li>Ship an accessible, responsive, SEO-complete site with a working (if non-persistent) lead-capture
+flow.</li>
+</ul>
+
+<h2>3. Features (as built)</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Feature</th><th>Where it lives</th></tr></thead>
+  <tbody>
+    <tr><td>11-section marketing homepage</td><td><span class="mono">app/page.tsx</span></td></tr>
+    <tr><td>Features hub + 3 product detail pages (ATS, CRM, Automation)</td><td><span class="mono">app/features/**</span></td></tr>
+    <tr><td>AI story page — 7-agent roster + MCP connector copy</td><td><span class="mono">app/ai/page.tsx</span></td></tr>
+    <tr><td>3 audience/solution pages (Executive Search, Agencies, Direct Employers)</td><td><span class="mono">app/solutions/**</span></td></tr>
+    <tr><td>Quote-based pricing — 2 segments, plan cards, 7-category comparison table</td><td><span class="mono">app/pricing/page.tsx</span></td></tr>
+    <tr><td>Blog listing with category filtering</td><td><span class="mono">app/blog/page.tsx</span></td></tr>
+    <tr><td>Integrations grid (6 categories) + data-migration steps</td><td><span class="mono">app/integrations/page.tsx</span></td></tr>
+    <tr><td>About — story, awards, offices, on-premise option</td><td><span class="mono">app/about/page.tsx</span></td></tr>
+    <tr><td>Demo-request form (lead capture)</td><td><span class="mono">app/demo/page.tsx</span> + <span class="mono">forms/demo-form.tsx</span></td></tr>
+    <tr><td>Newsletter subscribe</td><td><span class="mono">forms/newsletter-form.tsx</span></td></tr>
+    <tr><td>Sticky mega-menu header, 7-column footer, promo announcement bar</td><td><span class="mono">navigation/**</span></td></tr>
+    <tr><td>Scroll-reveal motion, marquee logos, responsive + accessible UI</td><td><span class="mono">motion/</span>, <span class="mono">marketing/</span></td></tr>
+    <tr><td>Full SEO surface — per-page metadata, sitemap, robots</td><td><span class="mono">app/layout.tsx</span>, <span class="mono">sitemap.ts</span>, <span class="mono">robots.ts</span></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>4. Scope</h2>
+<p><strong>In scope:</strong> everything above — a complete, static, accessible marketing site with a
+lead-capture funnel. <strong>Out of scope (deliberately not built):</strong> real AI/ML, any backend
+service, a database, user accounts or authentication, an admin dashboard, blog-article detail pages,
+payments, and internationalised content. A language selector renders in the header but does not translate
+content. These are opportunities, not omissions — see the roadmap in §14.</p>
+
+<h2>5. Target users</h2>
+<ul>
+<li><strong>End visitors</strong> — prospective buyers evaluating recruitment software, who browse
+features/pricing and request a demo.</li>
+<li><strong>The developer</strong> inheriting this codebase to extend, restyle, or wire up a real backend.</li>
+</ul>
+
+<h2>6. Technology stack (actual)</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Layer</th><th>Technology</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Framework</td><td>Next.js 15 (App Router)</td><td>Server Components by default; static generation</td></tr>
+    <tr><td>UI runtime</td><td>React 19</td><td>RSC + selective client hydration</td></tr>
+    <tr><td>Language</td><td>TypeScript 5.7 (ultra-strict)</td><td><span class="mono">noUncheckedIndexedAccess</span>, <span class="mono">exactOptionalPropertyTypes</span></td></tr>
+    <tr><td>Styling</td><td>Tailwind CSS 3.4</td><td>Custom token theme (6 colour scales); one global CSS file</td></tr>
+    <tr><td>Motion</td><td>Framer Motion 12</td><td>Scroll reveals only; reduced-motion aware</td></tr>
+    <tr><td>Validation</td><td>Zod 3</td><td>One schema shared by client forms and API routes</td></tr>
+    <tr><td>Icons</td><td>lucide-react</td><td>The only unpinned dependency (<span class="mono">latest</span>)</td></tr>
+    <tr><td>Class utilities</td><td>clsx + tailwind-merge</td><td>The <span class="mono">cn()</span> helper</td></tr>
+    <tr><td>Test</td><td>Vitest 2 + Testing Library + jsdom</td><td>10 cases across 3 files</td></tr>
+    <tr><td>Backend / DB</td><td><strong>None</strong></td><td>2 serverless form routes; in-memory store only</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="callout warn">
+<span class="h">Stack note</span>
+<p>There is <strong>no</strong> state-management library, HTTP client, ORM, authentication library, or
+AI/LLM SDK — and none is needed. The full runtime dependency set is eight packages (§08). This minimalism
+is a feature: the site is fast, cheap to host, and simple to reason about.</p>
+</div>
+
+<h2>7. Architecture overview</h2>
+<p>The system is best understood as three stages: authoring, build, and runtime. All meaningful content is
+authored once in a typed module; <span class="mono">next&nbsp;build</span> renders it into mostly-static
+HTML plus two tiny serverless functions; the browser receives static pages and hydrates only the handful of
+interactive components.</p>
+
+<div class="figure">
+<div class="figframe">
+<svg viewBox="0 0 720 250" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arA" markerWidth="9" markerHeight="9" refX="8" refY="3.2" orient="auto"><path d="M0,0 L8,3.2 L0,6.4 Z" fill="#2563eb"/></marker>
+  </defs>
+
+  <!-- Stage 1 authoring -->
+  <rect x="10" y="30" width="210" height="190" rx="8" fill="#f5f7fb" stroke="#c9c6d0"/>
+  <text x="115" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#24242a">1 &middot; AUTHORING</text>
+  <text x="115" y="68" text-anchor="middle" font-size="10" fill="#55555f">source of truth (typed)</text>
+  <rect x="28" y="82" width="174" height="40" rx="6" fill="#fff" stroke="#2563eb" stroke-width="1.4"/>
+  <text x="115" y="99" text-anchor="middle" font-size="11" font-family="Consolas, monospace" fill="#24242a">lib/content.ts</text>
+  <text x="115" y="114" text-anchor="middle" font-size="9" fill="#55555f">36 exports &middot; all copy</text>
+  <rect x="28" y="130" width="82" height="34" rx="6" fill="#fff" stroke="#c9c6d0"/>
+  <text x="69" y="150" text-anchor="middle" font-size="9.5" font-family="Consolas, monospace">types.ts</text>
+  <rect x="120" y="130" width="82" height="34" rx="6" fill="#fff" stroke="#c9c6d0"/>
+  <text x="161" y="150" text-anchor="middle" font-size="9" font-family="Consolas, monospace">validators</text>
+  <rect x="28" y="172" width="174" height="34" rx="6" fill="#fff" stroke="#c9c6d0"/>
+  <text x="115" y="192" text-anchor="middle" font-size="9.5">pages + components (JSX)</text>
+
+  <!-- Stage 2 build -->
+  <rect x="255" y="30" width="200" height="190" rx="8" fill="#eef4fc" stroke="#c9c6d0"/>
+  <text x="355" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#24242a">2 &middot; BUILD</text>
+  <text x="355" y="68" text-anchor="middle" font-size="10" fill="#55555f"><tspan font-family="Consolas, monospace">next build</tspan></text>
+  <rect x="272" y="82" width="166" height="52" rx="6" fill="#fff" stroke="#2563eb" stroke-width="1.4"/>
+  <text x="355" y="102" text-anchor="middle" font-size="10.5" fill="#24242a">React Server Components</text>
+  <text x="355" y="118" text-anchor="middle" font-size="9.5" fill="#55555f">render to HTML at build</text>
+  <rect x="272" y="144" width="166" height="30" rx="6" fill="#fff" stroke="#c9c6d0"/>
+  <text x="355" y="163" text-anchor="middle" font-size="9.5">12 pages prerendered (SSG)</text>
+  <rect x="272" y="180" width="166" height="30" rx="6" fill="#fff" stroke="#c9c6d0"/>
+  <text x="355" y="199" text-anchor="middle" font-size="9.5">2 API routes &rarr; functions</text>
+
+  <!-- Stage 3 runtime -->
+  <rect x="490" y="30" width="220" height="190" rx="8" fill="#f5f7fb" stroke="#c9c6d0"/>
+  <text x="600" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#24242a">3 &middot; RUNTIME</text>
+  <text x="600" y="68" text-anchor="middle" font-size="10" fill="#55555f">browser &middot; edge/CDN</text>
+  <rect x="508" y="82" width="184" height="34" rx="6" fill="#fff" stroke="#c9c6d0"/>
+  <text x="600" y="102" text-anchor="middle" font-size="9.5">static HTML from CDN</text>
+  <rect x="508" y="124" width="184" height="40" rx="6" fill="#fff" stroke="#2563eb" stroke-width="1.4"/>
+  <text x="600" y="141" text-anchor="middle" font-size="10">6 client components hydrate</text>
+  <text x="600" y="156" text-anchor="middle" font-size="9" fill="#55555f">menu, tabs, accordion, forms</text>
+  <rect x="508" y="172" width="184" height="34" rx="6" fill="#fff" stroke="#c9c6d0"/>
+  <text x="600" y="192" text-anchor="middle" font-size="9.5">POST /api/* on form submit</text>
+
+  <line x1="220" y1="125" x2="252" y2="125" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arA)"/>
+  <line x1="455" y1="125" x2="487" y2="125" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arA)"/>
+</svg>
+</div>
+<figcaption><span class="lbl">Figure 1.1</span> &mdash; The three stages. Content is authored once as typed
+data; the build renders it to static HTML plus two serverless functions; the browser receives static pages
+and hydrates only the six interactive components. The blue-outlined boxes are the load-bearing pieces.</figcaption>
+</div>
+
+<h2>8. Design principles (observed in the code)</h2>
+<ol>
+<li><strong>Single source of truth.</strong> No page hard-codes copy; everything flows from
+<span class="mono">content.ts</span>.</li>
+<li><strong>Server-first.</strong> Client JavaScript is opt-in per component; 76% of components never ship
+executable code to the browser.</li>
+<li><strong>Types as guardrails.</strong> Ultra-strict TypeScript plus the <span class="mono">satisfies</span>
+operator make whole classes of content mistakes a build error, not a production defect.</li>
+<li><strong>Abstract the repetition.</strong> Six near-identical pages share one template.</li>
+<li><strong>Accessible and honest.</strong> Landmarks, ARIA, reduced-motion; pricing shows &ldquo;Custom&rdquo;
+rather than inventing numbers.</li>
+</ol>
+</section>
+
+<!-- ============================================================ 02 -->
+<section class="section">
+<h1>02 — Folder Structure</h1>
+
+<p class="lede">The entire application lives under <span class="mono">src/</span>. There is no
+<span class="mono">public/</span> directory, no image assets, and no build output in source control — the
+tree below is the whole project.</p>
+
+<h2>1. Directory tree</h2>
+<pre><span class="c">ismartrecruiter/</span>
+├─ package.json            <span class="c"># 8 runtime + 14 dev deps, npm scripts</span>
+├─ tsconfig.json           <span class="c"># ultra-strict TypeScript config</span>
+├─ tailwind.config.ts      <span class="c"># design tokens (6 colour scales, shadows, gradients)</span>
+├─ next.config.mjs         <span class="c"># reactStrictMode only</span>
+├─ postcss.config.mjs · eslint.config.mjs · vitest.config.ts
+├─ README.md · PROJECT_PLAN.md
+└─ src/
+   ├─ app/                 <span class="c"># routes, API handlers, layout, sitemap, robots (2,946 LOC)</span>
+   │  ├─ layout.tsx        <span class="c"># root layout: fonts, metadata, header/footer shell</span>
+   │  ├─ page.tsx          <span class="c"># homepage — 11 sections (507 LOC)</span>
+   │  ├─ globals.css       <span class="c"># the single stylesheet: tokens, resets, a11y, marquee</span>
+   │  ├─ features/         <span class="c"># hub + 3 product leaves (ATS, CRM, Automation)</span>
+   │  ├─ solutions/        <span class="c"># 3 audience leaves</span>
+   │  ├─ ai/ pricing/ blog/ integrations/ about/ demo/
+   │  ├─ api/demo/route.ts · api/newsletter/route.ts
+   │  └─ sitemap.ts · robots.ts
+   ├─ components/          <span class="c"># 25 components + 2 tests (1,867 LOC)</span>
+   │  ├─ ui/               <span class="c"># 8 primitives: Button, Badge, Tabs, Accordion, Avatar…</span>
+   │  ├─ marketing/        <span class="c"># 12 sections/cards/templates incl. ProductPage</span>
+   │  ├─ navigation/       <span class="c"># site-header (mega-menu), site-footer, announcement-bar</span>
+   │  ├─ forms/            <span class="c"># demo-form, newsletter-form (client)</span>
+   │  └─ motion/reveal.tsx <span class="c"># scroll-reveal wrapper (client)</span>
+   └─ lib/                 <span class="c"># the data + logic layer (1,287 LOC)</span>
+      ├─ content.ts        <span class="c"># ALL site copy &amp; data — 36 exports (962 LOC)</span>
+      ├─ types.ts          <span class="c"># 27 shared types — the content model</span>
+      ├─ validators.ts     <span class="c"># Zod schemas + error formatter</span>
+      ├─ utils.ts          <span class="c"># cn() class-name helper</span>
+      └─ server/mock-db.ts <span class="c"># in-memory lead/newsletter store</span></pre>
+
+<h2>2. Folder purposes</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Path</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><span class="mono">src/app/</span></td><td>Every route. Each folder is a URL segment; <span class="mono">page.tsx</span> is a page, <span class="mono">route.ts</span> is an API endpoint. Also holds the root layout, the single stylesheet, and generated <span class="mono">sitemap</span>/<span class="mono">robots</span>.</td></tr>
+    <tr><td><span class="mono">src/components/</span></td><td>All reusable UI, grouped by concern. <span class="mono">ui/</span> = design-system primitives; <span class="mono">marketing/</span> = page sections and the shared product template; <span class="mono">navigation/</span> = header/footer/bar; <span class="mono">forms/</span> and <span class="mono">motion/</span> = the interactive pieces.</td></tr>
+    <tr><td><span class="mono">src/lib/</span></td><td>The non-visual core: the content data, the type catalogue, validation, utilities, and the mock store. This is where the project&rsquo;s real engineering value sits.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>3. Assets inventory</h2>
+<ul>
+<li><strong>Images / logos / favicon:</strong> none as files. There is no <span class="mono">public/</span>
+directory. Every visual is a CSS gradient, a Lucide icon, or an initial-letter avatar. Customer &ldquo;logos&rdquo;
+are text set in the marquee.</li>
+<li><strong>Fonts:</strong> Inter, self-hosted via <span class="mono">next/font/google</span> in the root
+layout (loaded as a CSS variable <span class="mono">--font-inter</span>), so there is no runtime font
+request and no layout shift.</li>
+<li><strong>Icons:</strong> <span class="mono">lucide-react</span>, mapped through a single typed registry
+(<span class="mono">feature-icon.tsx</span>) so an icon name is validated at compile time.</li>
+</ul>
+
+<div class="callout neutral">
+<span class="h">Why this matters</span>
+<p>Zero binary assets means the repository is tiny, diffs are always readable, and there is nothing to
+optimise, cache-bust, or lose. It also means the site is trivially portable to any static host.</p>
+</div>
+</section>
+
+<!-- ============================================================ 03 -->
+<section class="section">
+<h1>03 — Information Architecture &amp; Routes</h1>
+
+<p class="lede">The site is organised around a shallow, marketing-standard information architecture: a
+homepage, four content clusters (features, AI, solutions, resources), a pricing page, and a demo funnel.
+Every URL maps directly to a folder under <span class="mono">src/app/</span>.</p>
+
+<h2>1. The 14 page routes</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Route</th><th class="num">LOC</th><th>Renders</th></tr></thead>
+  <tbody>
+    <tr><td><span class="mono">/</span></td><td class="num">507</td><td>Homepage — 11 sections (see §04)</td></tr>
+    <tr><td><span class="mono">/features</span></td><td class="num">237</td><td>Hub: hero, logos, core modules, AI capabilities, feature grids, differentiators</td></tr>
+    <tr><td><span class="mono">/features/applicant-tracking-system</span></td><td class="num">136</td><td>ProductPage template — ATS</td></tr>
+    <tr><td><span class="mono">/features/recruiting-crm</span></td><td class="num">137</td><td>ProductPage template — CRM</td></tr>
+    <tr><td><span class="mono">/features/recruitment-automation</span></td><td class="num">137</td><td>ProductPage template — Automation</td></tr>
+    <tr><td><span class="mono">/ai</span></td><td class="num">216</td><td>Hero, stat band, 7-agent roster, 4 capabilities, MCP block, AI FAQ</td></tr>
+    <tr><td><span class="mono">/solutions/executive-search</span></td><td class="num">137</td><td>ProductPage template</td></tr>
+    <tr><td><span class="mono">/solutions/recruitment-agencies</span></td><td class="num">137</td><td>ProductPage template</td></tr>
+    <tr><td><span class="mono">/solutions/direct-employers</span></td><td class="num">137</td><td>ProductPage template</td></tr>
+    <tr><td><span class="mono">/pricing</span></td><td class="num">278</td><td>Hero, stats, segment tabs + plans, comparison table, benefits, FAQ</td></tr>
+    <tr><td><span class="mono">/blog</span></td><td class="num">150</td><td>Hero, category filter, featured + grid posts (reads <span class="mono">?category</span>)</td></tr>
+    <tr><td><span class="mono">/integrations</span></td><td class="num">132</td><td>Hero, 6 category cards, custom-integration CTA, 4-step migration</td></tr>
+    <tr><td><span class="mono">/about</span></td><td class="num">217</td><td>Hero, stats, story, awards, on-premise, offices/contacts</td></tr>
+    <tr><td><span class="mono">/demo</span></td><td class="num">101</td><td>Split hero with <span class="mono">DemoForm</span>, agenda, logos, proof</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="small">Plus two POST-only API routes — <span class="mono">/api/demo</span> and
+<span class="mono">/api/newsletter</span> (§07) — and two generated files: <span class="mono">/sitemap.xml</span>
+and <span class="mono">/robots.txt</span>.</p>
+
+<h2>2. Route tree</h2>
+<p>Note the shape: the six heavy-bordered leaves below are <em>structurally identical</em> and are all
+rendered by one shared template (§05). That is the single most important structural fact about the site.</p>
+
+<div class="figure">
+<div class="figframe">
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <line x1="20" y1="20" x2="20" y2="272" stroke="#c9c6d0" stroke-width="1"/>
+  <!-- root -->
+  <rect x="12" y="12" width="42" height="18" rx="3" fill="#24242a"/>
+  <text x="33" y="25" text-anchor="middle" font-size="11" fill="#fff" font-family="Consolas, monospace">/</text>
+  <text x="62" y="25" font-size="10" fill="#55555f">homepage — 11 sections, 507 LOC</text>
+
+  <!-- features -->
+  <line x1="20" y1="48" x2="34" y2="48" stroke="#c9c6d0"/>
+  <rect x="34" y="39" width="76" height="18" rx="3" fill="#eef4fc" stroke="#c9c6d0"/>
+  <text x="72" y="52" text-anchor="middle" font-size="9.5" font-family="Consolas, monospace">/features</text>
+  <text x="116" y="52" font-size="9" fill="#55555f">hub</text>
+  <line x1="44" y1="39" x2="44" y2="112" stroke="#d9d6de"/>
+  <line x1="44" y1="70" x2="56" y2="70" stroke="#d9d6de"/>
+  <rect x="56" y="61" width="176" height="17" rx="3" fill="#fff" stroke="#b3266b" stroke-width="1.4"/>
+  <text x="144" y="73.5" text-anchor="middle" font-size="8.4" font-family="Consolas, monospace">/applicant-tracking-system</text>
+  <line x1="44" y1="90" x2="56" y2="90" stroke="#d9d6de"/>
+  <rect x="56" y="81" width="176" height="17" rx="3" fill="#fff" stroke="#b3266b" stroke-width="1.4"/>
+  <text x="144" y="93.5" text-anchor="middle" font-size="8.4" font-family="Consolas, monospace">/recruiting-crm</text>
+  <line x1="44" y1="110" x2="56" y2="110" stroke="#d9d6de"/>
+  <rect x="56" y="101" width="176" height="17" rx="3" fill="#fff" stroke="#b3266b" stroke-width="1.4"/>
+  <text x="144" y="113.5" text-anchor="middle" font-size="8.4" font-family="Consolas, monospace">/recruitment-automation</text>
+
+  <!-- ai -->
+  <line x1="20" y1="132" x2="34" y2="132" stroke="#c9c6d0"/>
+  <rect x="34" y="123" width="44" height="18" rx="3" fill="#eef4fc" stroke="#c9c6d0"/>
+  <text x="56" y="136" text-anchor="middle" font-size="9.5" font-family="Consolas, monospace">/ai</text>
+  <text x="84" y="136" font-size="9" fill="#55555f">agent roster (7) + MCP connector copy</text>
+
+  <!-- solutions -->
+  <line x1="20" y1="158" x2="34" y2="158" stroke="#c9c6d0"/>
+  <rect x="34" y="149" width="82" height="18" rx="3" fill="#eef4fc" stroke="#c9c6d0"/>
+  <text x="75" y="162" text-anchor="middle" font-size="9.5" font-family="Consolas, monospace">/solutions</text>
+  <line x1="44" y1="149" x2="44" y2="222" stroke="#d9d6de"/>
+  <line x1="44" y1="180" x2="56" y2="180" stroke="#d9d6de"/>
+  <rect x="56" y="171" width="176" height="17" rx="3" fill="#fff" stroke="#b3266b" stroke-width="1.4"/>
+  <text x="144" y="183.5" text-anchor="middle" font-size="8.4" font-family="Consolas, monospace">/executive-search</text>
+  <line x1="44" y1="200" x2="56" y2="200" stroke="#d9d6de"/>
+  <rect x="56" y="191" width="176" height="17" rx="3" fill="#fff" stroke="#b3266b" stroke-width="1.4"/>
+  <text x="144" y="203.5" text-anchor="middle" font-size="8.4" font-family="Consolas, monospace">/recruitment-agencies</text>
+  <line x1="44" y1="220" x2="56" y2="220" stroke="#d9d6de"/>
+  <rect x="56" y="211" width="176" height="17" rx="3" fill="#fff" stroke="#b3266b" stroke-width="1.4"/>
+  <text x="144" y="223.5" text-anchor="middle" font-size="8.4" font-family="Consolas, monospace">/direct-employers</text>
+
+  <!-- standalone -->
+  <line x1="20" y1="242" x2="34" y2="242" stroke="#c9c6d0"/>
+  <rect x="34" y="233" width="240" height="18" rx="3" fill="#f5f5f7" stroke="#c9c6d0"/>
+  <text x="154" y="246" text-anchor="middle" font-size="9" font-family="Consolas, monospace">/pricing  /blog  /integrations  /about</text>
+  <line x1="20" y1="264" x2="34" y2="264" stroke="#c9c6d0"/>
+  <rect x="34" y="255" width="52" height="18" rx="3" fill="#f5f5f7" stroke="#c9c6d0"/>
+  <text x="60" y="268" text-anchor="middle" font-size="9" font-family="Consolas, monospace">/demo</text>
+  <text x="92" y="268" font-size="9" fill="#55555f">lead-capture form</text>
+
+  <!-- key -->
+  <rect x="392" y="60" width="12" height="12" fill="#fff" stroke="#b3266b" stroke-width="1.4"/>
+  <text x="410" y="70" font-size="8.6" fill="#55555f">= rendered by the shared</text>
+  <text x="410" y="82" font-size="8.6" fill="#55555f"><tspan font-family="Consolas, monospace">ProductPage</tspan> template (§05)</text>
+  <text x="410" y="98" font-size="8.6" fill="#55555f">6 leaves &middot; ~137 LOC each</text>
+</svg>
+</div>
+<figcaption><span class="lbl">Figure 3.1</span> &mdash; The information architecture. Twelve routes are
+static content pages; the six heavy-bordered leaves are isomorphic and share one template. This shape is
+what makes the template-collapsing optimisation of §05 possible.</figcaption>
+</div>
+
+<h2>3. Blog filtering</h2>
+<p>The blog is the only page with a query parameter. <span class="mono">/blog</span> reads
+<span class="mono">searchParams.category</span> and filters the post list against seven category labels
+(All, AI in Recruiting, Guides, Product, Case Studies, Executive Search, Compliance). It remains fully
+server-rendered — the category nav is a set of links, not client state — and the active link carries
+<span class="mono">aria-current="page"</span>.</p>
+
+<h2>4. SEO surface</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Artefact</th><th>Source</th><th>Behaviour</th></tr></thead>
+  <tbody>
+    <tr><td>Root metadata</td><td><span class="mono">app/layout.tsx</span></td><td>Title template <span class="mono">%s | iSmartRecruit</span>, description, <span class="mono">metadataBase</span>, OpenGraph, Twitter <span class="mono">summary_large_image</span>; a <span class="mono">viewport</span> export sets theme colour <span class="mono">#2563eb</span>.</td></tr>
+    <tr><td>Per-page metadata</td><td>each <span class="mono">page.tsx</span></td><td>Each page exports its own <span class="mono">title</span>, which fills the template. The homepage uses the default.</td></tr>
+    <tr><td>Sitemap</td><td><span class="mono">app/sitemap.ts</span></td><td>Enumerates all 14 URLs; <span class="mono">changeFrequency: weekly</span>, priority 1 for root else 0.8.</td></tr>
+    <tr><td>Robots</td><td><span class="mono">app/robots.ts</span></td><td>Allows all crawlers; points to <span class="mono">/sitemap.xml</span>.</td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+<!-- ============================================================ 04 -->
+<section class="section">
+<h1>04 — Frontend Architecture</h1>
+
+<p class="lede">The frontend is plain React Server Components with Tailwind — no client-side router, no
+global state store, no framework beyond Next.js itself. &ldquo;Components&rdquo; are composed on the server;
+only six of them run in the browser.</p>
+
+<h2>1. The rendering model — server-first</h2>
+<p>Under the App Router, a component renders on the server (at build time, for these static pages) unless
+it explicitly opts in with the <span class="mono">"use&nbsp;client"</span> directive. That directive is the
+single most important lever in the whole frontend: it decides what ships to the browser as executable
+JavaScript. Here, <strong>only 6 of 25 components (24%)</strong> are client components; the other 19 render
+to HTML and disappear from the bundle.</p>
+
+<div class="figure">
+<div class="figframe">
+<svg viewBox="0 0 700 210" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <!-- server side -->
+  <rect x="10" y="20" width="340" height="176" rx="8" fill="#f5f7fb" stroke="#c9c6d0"/>
+  <text x="180" y="42" text-anchor="middle" font-size="12.5" font-weight="700">SERVER (build time)</text>
+  <text x="180" y="58" text-anchor="middle" font-size="9.5" fill="#55555f">renders to static HTML — 0 JS shipped</text>
+  <g font-size="8.6" font-family="Consolas, monospace" fill="#24242a">
+    <rect x="24" y="70" width="150" height="16" rx="3" fill="#fff" stroke="#c9c6d0"/><text x="30" y="81.5">layout · all page.tsx</text>
+    <rect x="184" y="70" width="150" height="16" rx="3" fill="#fff" stroke="#c9c6d0"/><text x="190" y="81.5">Button · Badge · Logo</text>
+    <rect x="24" y="92" width="150" height="16" rx="3" fill="#fff" stroke="#c9c6d0"/><text x="30" y="103.5">SectionHeader · Avatar</text>
+    <rect x="184" y="92" width="150" height="16" rx="3" fill="#fff" stroke="#c9c6d0"/><text x="190" y="103.5">StarRating · FeatureIcon</text>
+    <rect x="24" y="114" width="150" height="16" rx="3" fill="#fff" stroke="#c9c6d0"/><text x="30" y="125.5">PageHero · ProductPage</text>
+    <rect x="184" y="114" width="150" height="16" rx="3" fill="#fff" stroke="#c9c6d0"/><text x="190" y="125.5">FeatureGrid · StatBand</text>
+    <rect x="24" y="136" width="150" height="16" rx="3" fill="#fff" stroke="#c9c6d0"/><text x="30" y="147.5">ComparisonTable · CtaBand</text>
+    <rect x="184" y="136" width="150" height="16" rx="3" fill="#fff" stroke="#c9c6d0"/><text x="190" y="147.5">TestimonialCard · footer…</text>
+  </g>
+  <text x="180" y="176" text-anchor="middle" font-size="9.5" fill="#55555f">19 of 25 components (76%)</text>
+
+  <!-- boundary -->
+  <text x="368" y="112" text-anchor="middle" font-size="20" fill="#b3266b">&#8594;</text>
+  <text x="368" y="128" text-anchor="middle" font-size="7.6" fill="#55555f">"use</text>
+  <text x="368" y="137" text-anchor="middle" font-size="7.6" fill="#55555f">client"</text>
+
+  <!-- client side -->
+  <rect x="388" y="20" width="302" height="176" rx="8" fill="#fbeef4" stroke="#d24b7c"/>
+  <text x="539" y="42" text-anchor="middle" font-size="12.5" font-weight="700">CLIENT (browser)</text>
+  <text x="539" y="58" text-anchor="middle" font-size="9.5" fill="#55555f">hydrate — needs state or a browser API</text>
+  <g font-size="9" font-family="Consolas, monospace">
+    <rect x="404" y="70" width="270" height="18" rx="3" fill="#fff" stroke="#d24b7c"/><text x="412" y="83">site-header · mega-menu open state, Esc/outside-click</text>
+    <rect x="404" y="92" width="270" height="18" rx="3" fill="#fff" stroke="#d24b7c"/><text x="412" y="105">tabs · selected panel + useId ARIA linkage</text>
+    <rect x="404" y="114" width="270" height="18" rx="3" fill="#fff" stroke="#d24b7c"/><text x="412" y="127">accordion · expanded-item state</text>
+    <rect x="404" y="136" width="270" height="18" rx="3" fill="#fff" stroke="#d24b7c"/><text x="412" y="149">reveal · viewport + reduced-motion</text>
+    <rect x="404" y="158" width="132" height="18" rx="3" fill="#fff" stroke="#d24b7c"/><text x="412" y="171">demo-form</text>
+    <rect x="542" y="158" width="132" height="18" rx="3" fill="#fff" stroke="#d24b7c"/><text x="550" y="171">newsletter-form</text>
+  </g>
+</svg>
+</div>
+<figcaption><span class="lbl">Figure 4.1</span> &mdash; The server/client boundary. A component crosses to
+the client only when it needs React state or a browser API; each of the six is individually justified. The
+boundary is drawn at the <em>leaves</em>, so marking a form client does not drag its parents along.</figcaption>
+</div>
+
+<h2>2. Component taxonomy</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Group</th><th>Count</th><th>Members (purpose)</th></tr></thead>
+  <tbody>
+    <tr><td><span class="mono">ui/</span> primitives</td><td class="num">8</td><td>Button/ButtonLink, Badge, Tabs<span class="badge info">client</span>, Accordion<span class="badge info">client</span>, Avatar, Logo, SectionHeader, StarRating</td></tr>
+    <tr><td><span class="mono">marketing/</span> sections</td><td class="num">12</td><td>PageHero, ProductPage (template), FeatureGrid, FeatureIcon, StatBand, CtaBand, ComparisonTable, LogoMarquee, TestimonialCard, CaseStudyCard, ProductPreview (mock dashboard)</td></tr>
+    <tr><td><span class="mono">navigation/</span></td><td class="num">3</td><td>site-header (mega-menu)<span class="badge info">client</span>, site-footer, announcement-bar</td></tr>
+    <tr><td><span class="mono">forms/</span></td><td class="num">2</td><td>demo-form<span class="badge info">client</span>, newsletter-form<span class="badge info">client</span></td></tr>
+    <tr><td><span class="mono">motion/</span></td><td class="num">1</td><td>reveal (scroll-reveal wrapper)<span class="badge info">client</span></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>3. Homepage anatomy (11 sections)</h2>
+<p>The homepage is the composition showcase. It is a single server component that reads from
+<span class="mono">content.ts</span> and stacks eleven sections, each wrapped in a <span class="mono">Reveal</span>
+for scroll animation.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>#</th><th>Section</th><th>Content source</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Hero — headline, CTAs, 5 agent avatars, mock product preview</td><td><span class="mono">heroContent</span>, <span class="mono">aiAgents.slice(0,5)</span></td></tr>
+    <tr><td>2</td><td>Customer logo marquee</td><td><span class="mono">customerLogos</span> (15)</td></tr>
+    <tr><td>3</td><td>Platform tabs — ATS / CRM / Automation</td><td><span class="mono">platformTabs</span></td></tr>
+    <tr><td>4</td><td>AI workforce (dark) — 7 agents + 4 capabilities</td><td><span class="mono">aiAgents</span>, <span class="mono">aiCapabilities</span></td></tr>
+    <tr><td>5</td><td>MCP connector — sample natural-language queries</td><td><span class="mono">mcpContent</span>, <span class="mono">mcpQueries</span></td></tr>
+    <tr><td>6</td><td>Differentiation — comparison table + bullets</td><td><span class="mono">comparisonRows</span>, <span class="mono">differentiators</span></td></tr>
+    <tr><td>7</td><td>Audiences — 3 solution cards</td><td><span class="mono">audienceSolutions</span></td></tr>
+    <tr><td>8</td><td>Case studies</td><td><span class="mono">caseStudies</span> (3)</td></tr>
+    <tr><td>9</td><td>Testimonials</td><td><span class="mono">testimonials</span> (6)</td></tr>
+    <tr><td>10</td><td>Integrations</td><td><span class="mono">integrations</span> (6)</td></tr>
+    <tr><td>11</td><td>FAQ + final CTA band</td><td><span class="mono">homeFaqs</span>, <span class="mono">finalCtaOptions</span></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>4. Design-token system</h2>
+<p>All styling flows from a Tailwind theme (<span class="mono">tailwind.config.ts</span>) plus one global
+CSS file. Tokens are not merely stylistic — the <span class="mono">accent</span> field on typed content is a
+union of token names, so an invalid colour is a type error.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Token group</th><th>Values</th></tr></thead>
+  <tbody>
+    <tr><td>Colour scales (6)</td><td><span class="mono">brand</span> (blue 50–900), <span class="mono">ink</span> (slate 50–900), <span class="mono">accent</span> (green), <span class="mono">amber</span>, <span class="mono">violet</span>, <span class="mono">rose</span></td></tr>
+    <tr><td>Shadows (4)</td><td><span class="mono">soft</span>, <span class="mono">lift</span>, <span class="mono">line</span>, <span class="mono">ring</span></td></tr>
+    <tr><td>Gradients / backgrounds (4)</td><td><span class="mono">subtle-grid</span>, <span class="mono">dot-grid</span>, <span class="mono">gradient-hero</span>, <span class="mono">gradient-brand</span> (135° <span class="mono">#2563eb&rarr;#7c3aed</span>)</td></tr>
+    <tr><td>Animations</td><td><span class="mono">marquee</span> 38s linear infinite; <span class="mono">fade-in</span> 0.2s</td></tr>
+    <tr><td>Font</td><td><span class="mono">sans</span> = <span class="mono">var(--font-inter)</span> + system fallbacks</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>5. Accessibility (verified in code)</h2>
+<ul>
+<li><strong>Skip link</strong> as the first focusable element (<span class="mono">layout.tsx</span>), targeting <span class="mono">&lt;main id="main"&gt;</span>.</li>
+<li><strong>Focus-visible ring</strong> (3px brand outline) and a <strong>dual-layer reduced-motion</strong> strategy: a global CSS media query <em>and</em> a JS <span class="mono">useReducedMotion()</span> early-return in <span class="mono">reveal.tsx</span> that renders a plain <span class="mono">div</span>.</li>
+<li><strong>Tabs</strong>: <span class="mono">role="tablist/tab/tabpanel"</span> with <span class="mono">aria-selected</span> and <span class="mono">aria-controls</span> linked to panel ids generated by <span class="mono">useId()</span>.</li>
+<li><strong>Accordion</strong>: <span class="mono">aria-expanded</span>/<span class="mono">aria-controls</span> buttons wrapped in headings; panels <span class="mono">role="region"</span>.</li>
+<li><strong>Mega-menu</strong>: <span class="mono">&lt;nav aria-label="Main"&gt;</span>, <span class="mono">aria-expanded</span>/<span class="mono">aria-haspopup</span> triggers, Escape-to-close and outside-click dismissal.</li>
+<li><strong>Comparison table</strong>: screen-reader <span class="mono">&lt;caption&gt;</span>, <span class="mono">scope</span> on headers.</li>
+<li><strong>Forms</strong>: <span class="mono">aria-invalid</span> on failed fields, <span class="mono">role="alert"</span> for errors, <span class="mono">role="status"</span> for success.</li>
+<li>Decorative icons/emoji are consistently <span class="mono">aria-hidden</span>; the logo marquee duplicates are hidden and pause on hover.</li>
+</ul>
+</section>
+
+<!-- ============================================================ 05 -->
+<section class="section">
+<h1>05 — Content Layer &amp; Rendering Engine</h1>
+
+<p class="lede">This is the technical heart of the project. Two ideas define it: a single, strictly typed
+source of truth for all content, and a template that collapses six pages into one. Understand these two
+and you understand the codebase.</p>
+
+<h2>1. The single source of truth</h2>
+<p>One module, <span class="mono">src/lib/content.ts</span> (962 LOC, <strong>36 exported constants</strong>),
+holds every string the site renders — navigation, hero copy, agents, capabilities, comparison matrices,
+audiences, case studies, testimonials, integrations, FAQs, pricing, footer, blog, awards, offices. No page
+or component contains a hard-coded product claim. The practical guarantee: a testimonial appearing on
+several pages is authored <em>once</em>, and no surface can drift from the others because no surface holds
+an independent copy.</p>
+
+<div class="figure">
+<div class="figframe">
+<svg viewBox="0 0 700 240" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <defs><marker id="arB" markerWidth="9" markerHeight="9" refX="8" refY="3.2" orient="auto"><path d="M0,0 L8,3.2 L0,6.4 Z" fill="#24242a"/></marker></defs>
+  <!-- layer 1 -->
+  <rect x="12" y="24" width="200" height="196" rx="8" fill="#eef4fc" stroke="#c9c6d0"/>
+  <text x="112" y="46" text-anchor="middle" font-size="12.5" font-weight="700">LAYER 1 · CONTENT</text>
+  <text x="112" y="61" text-anchor="middle" font-size="9" fill="#55555f"><tspan font-family="Consolas, monospace">src/lib/</tspan> · 1,287 LOC</text>
+  <rect x="28" y="72" width="168" height="42" rx="6" fill="#fff" stroke="#2563eb" stroke-width="1.4"/>
+  <text x="112" y="90" text-anchor="middle" font-size="10.5" font-family="Consolas, monospace">content.ts</text>
+  <text x="112" y="105" text-anchor="middle" font-size="9" fill="#55555f">36 exports · 19 satisfies</text>
+  <rect x="28" y="122" width="80" height="32" rx="6" fill="#fff" stroke="#c9c6d0"/>
+  <text x="68" y="141" text-anchor="middle" font-size="9" font-family="Consolas, monospace">types.ts (27)</text>
+  <rect x="116" y="122" width="80" height="32" rx="6" fill="#fff" stroke="#c9c6d0"/>
+  <text x="156" y="141" text-anchor="middle" font-size="8.6" font-family="Consolas, monospace">validators</text>
+  <rect x="28" y="162" width="168" height="30" rx="6" fill="#fff" stroke="#c9c6d0"/>
+  <text x="112" y="181" text-anchor="middle" font-size="8.6" font-family="Consolas, monospace">server/mock-db.ts</text>
+  <text x="112" y="208" text-anchor="middle" font-size="8.6" font-style="italic" fill="#55555f">knows nothing of the UI</text>
+
+  <!-- layer 2 -->
+  <rect x="250" y="24" width="200" height="196" rx="8" fill="#f5f7fb" stroke="#c9c6d0"/>
+  <text x="350" y="46" text-anchor="middle" font-size="12.5" font-weight="700">LAYER 2 · ROUTES</text>
+  <text x="350" y="61" text-anchor="middle" font-size="9" fill="#55555f"><tspan font-family="Consolas, monospace">src/app/</tspan> · 2,946 LOC</text>
+  <rect x="266" y="74" width="168" height="34" rx="6" fill="#fff" stroke="#c9c6d0"/>
+  <text x="350" y="88" text-anchor="middle" font-size="10">14 pages (server components)</text>
+  <text x="350" y="101" text-anchor="middle" font-size="8.6" fill="#55555f">each owns its own metadata</text>
+  <rect x="266" y="116" width="168" height="30" rx="6" fill="#fff" stroke="#c9c6d0"/>
+  <text x="350" y="135" text-anchor="middle" font-size="10">2 API routes (POST)</text>
+  <rect x="266" y="154" width="168" height="30" rx="6" fill="#fff" stroke="#c9c6d0"/>
+  <text x="350" y="173" text-anchor="middle" font-size="10">sitemap · robots (generated)</text>
+  <text x="350" y="208" text-anchor="middle" font-size="8.6" font-style="italic" fill="#55555f">compose data + components</text>
+
+  <!-- layer 3 -->
+  <rect x="488" y="24" width="200" height="196" rx="8" fill="#eef4fc" stroke="#c9c6d0"/>
+  <text x="588" y="46" text-anchor="middle" font-size="12.5" font-weight="700">LAYER 3 · COMPONENTS</text>
+  <text x="588" y="61" text-anchor="middle" font-size="9" fill="#55555f"><tspan font-family="Consolas, monospace">src/components/</tspan> · 1,867 LOC</text>
+  <rect x="504" y="74" width="168" height="28" rx="6" fill="#fff" stroke="#c9c6d0"/>
+  <text x="588" y="92" text-anchor="middle" font-size="9.5">ui/ — 8 primitives</text>
+  <rect x="504" y="108" width="168" height="28" rx="6" fill="#fff" stroke="#2563eb" stroke-width="1.4"/>
+  <text x="588" y="126" text-anchor="middle" font-size="9.5">marketing/ — 12 sections</text>
+  <rect x="504" y="142" width="168" height="28" rx="6" fill="#fff" stroke="#c9c6d0"/>
+  <text x="588" y="160" text-anchor="middle" font-size="9.5">navigation · forms · motion</text>
+  <text x="588" y="192" text-anchor="middle" font-size="8.6" font-style="italic" fill="#55555f">import the shape (types),</text>
+  <text x="588" y="204" text-anchor="middle" font-size="8.6" font-style="italic" fill="#55555f">never the values</text>
+
+  <line x1="212" y1="120" x2="248" y2="120" stroke="#24242a" stroke-width="1.4" marker-end="url(#arB)"/>
+  <text x="230" y="113" text-anchor="middle" font-size="8.6">reads</text>
+  <line x1="450" y1="120" x2="486" y2="120" stroke="#24242a" stroke-width="1.4" marker-end="url(#arB)"/>
+  <text x="468" y="113" text-anchor="middle" font-size="8.6">composes</text>
+</svg>
+</div>
+<figcaption><span class="lbl">Figure 5.1</span> &mdash; The three-layer model. Dependencies point one way
+only and never cycle: content knows nothing of presentation; components know the <em>shape</em> of content
+(via imported types) but never its <em>values</em>; pages compose both. Every string reaching the DOM
+originates in Layer&nbsp;1.</figcaption>
+</div>
+
+<h2>2. Types as guardrails</h2>
+<p>Declaring content in TypeScript is only half the idea; how it is typed is the other half. Instead of an
+annotation that widens literal types, the content uses the <span class="mono">satisfies</span> operator
+(19 of the 36 exports). This checks conformance to a type while preserving exact literal values, so
+downstream code can narrow on the real value. Two compiler flags amplify it —
+<span class="mono">noUncheckedIndexedAccess</span> (every array index is possibly <span class="mono">undefined</span>)
+and <span class="mono">exactOptionalPropertyTypes</span> — turning several classes of content mistake into
+build failures. A parallel trick governs icons: an 18-name union is checked for exhaustiveness against the
+icon registry with <span class="mono">satisfies Record&lt;FeatureIconName, LucideIcon&gt;</span>, so adding a
+name without an implementation fails the build.</p>
+
+<div class="callout info">
+<span class="h">What the types catch — and what they don&rsquo;t</span>
+<p>Structural drift (missing fields, invalid design-token values, dangling references) becomes a compile
+error. <em>Semantic</em> drift does not: prose claiming &ldquo;11 named agents&rdquo; while the array
+defines 7 compiles cleanly, because a number written inside a string is opaque to the type system. The fix
+(§14/§15) is to interpolate <span class="mono">aiAgents.length</span> rather than write the count by hand.</p>
+</div>
+
+<h2>3. Template collapsing</h2>
+<p>Six routes — the three <span class="mono">/features/*</span> product pages and three
+<span class="mono">/solutions/*</span> audience pages — share one section sequence: hero &rarr; social proof
+&rarr; stats &rarr; problem framing &rarr; capabilities &rarr; benefits &rarr; testimonials &rarr; FAQ &rarr;
+CTA. Rather than implement each, the project defines a single parameterised component,
+<span class="mono">ProductPage</span> (170 LOC, 14 props). Each of the six routes collapses to a data file
+of ~137 lines — a one-line variance across all six, which is itself evidence that the abstraction fits the
+domain rather than being forced onto it.</p>
+
+<div class="figure">
+<div class="figframe">
+<svg viewBox="0 0 700 210" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <defs><marker id="arC" markerWidth="8" markerHeight="8" refX="7" refY="2.8" orient="auto"><path d="M0,0 L7,2.8 L0,5.6 Z" fill="#b3266b"/></marker></defs>
+  <g font-size="8.4" font-family="Consolas, monospace">
+    <rect x="12" y="16" width="176" height="17" rx="3" fill="#fff" stroke="#c9c6d0"/><text x="20" y="28.5">/features/applicant-tracking…</text>
+    <rect x="12" y="40" width="176" height="17" rx="3" fill="#fff" stroke="#c9c6d0"/><text x="20" y="52.5">/features/recruiting-crm</text>
+    <rect x="12" y="64" width="176" height="17" rx="3" fill="#fff" stroke="#c9c6d0"/><text x="20" y="76.5">/features/recruitment-automation</text>
+    <rect x="12" y="88" width="176" height="17" rx="3" fill="#fff" stroke="#c9c6d0"/><text x="20" y="100.5">/solutions/executive-search</text>
+    <rect x="12" y="112" width="176" height="17" rx="3" fill="#fff" stroke="#c9c6d0"/><text x="20" y="124.5">/solutions/recruitment-agencies</text>
+    <rect x="12" y="136" width="176" height="17" rx="3" fill="#fff" stroke="#c9c6d0"/><text x="20" y="148.5">/solutions/direct-employers</text>
+  </g>
+  <text x="100" y="172" text-anchor="middle" font-size="8.6" fill="#55555f">6 data files · ~137 LOC each</text>
+
+  <path d="M188 24 C 240 24, 240 88, 288 88" fill="none" stroke="#b3266b" stroke-width="1.1" marker-end="url(#arC)"/>
+  <path d="M188 48 C 250 48, 250 92, 288 92" fill="none" stroke="#b3266b" stroke-width="1.1"/>
+  <path d="M188 72 C 260 72, 260 96, 288 96" fill="none" stroke="#b3266b" stroke-width="1.1"/>
+  <path d="M188 96 C 288 96, 240 96, 288 100" fill="none" stroke="#b3266b" stroke-width="1.1"/>
+  <path d="M188 120 C 250 120, 250 104, 288 104" fill="none" stroke="#b3266b" stroke-width="1.1"/>
+  <path d="M188 144 C 240 144, 240 108, 288 108" fill="none" stroke="#b3266b" stroke-width="1.1"/>
+
+  <rect x="290" y="52" width="150" height="80" rx="8" fill="#fbeef4" stroke="#b3266b" stroke-width="1.6"/>
+  <text x="365" y="80" text-anchor="middle" font-size="11" font-weight="700">ProductPage</text>
+  <text x="365" y="96" text-anchor="middle" font-size="9" fill="#55555f">170 LOC · 14 props</text>
+  <text x="365" y="110" text-anchor="middle" font-size="8.4" fill="#55555f">one section sequence</text>
+
+  <line x1="440" y1="92" x2="474" y2="92" stroke="#24242a" stroke-width="1.4" marker-end="url(#arC)"/>
+  <rect x="476" y="60" width="212" height="64" rx="8" fill="#f5f7fb" stroke="#c9c6d0"/>
+  <text x="582" y="84" text-anchor="middle" font-size="10">hero · proof · stats · problem</text>
+  <text x="582" y="100" text-anchor="middle" font-size="10">capabilities · benefits · FAQ · CTA</text>
+  <text x="582" y="116" text-anchor="middle" font-size="8.4" fill="#55555f">rendered identically for all six</text>
+</svg>
+</div>
+<figcaption><span class="lbl">Figure 5.2</span> &mdash; Template collapsing. Six isomorphic routes pass a
+props object to one component. A change to the section order is one edit, not six, and cannot be applied
+inconsistently — the &ldquo;forgot to update the sixth page&rdquo; defect becomes unrepresentable.</figcaption>
+</div>
+
+<h2>4. The rendering pipeline</h2>
+<p>Putting it together: at build time each page (a server component) imports content, composes components,
+and React renders the tree to static HTML. Client components are emitted as small hydration bundles. The
+browser paints the HTML instantly and hydrates only the interactive islands.</p>
+
+<div class="figure">
+<div class="figframe">
+<svg viewBox="0 0 700 130" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <defs><marker id="arD" markerWidth="9" markerHeight="9" refX="8" refY="3.2" orient="auto"><path d="M0,0 L8,3.2 L0,6.4 Z" fill="#2563eb"/></marker></defs>
+  <g>
+    <rect x="8" y="40" width="118" height="46" rx="6" fill="#eef4fc" stroke="#c9c6d0"/><text x="67" y="60" text-anchor="middle" font-size="9.5">page.tsx imports</text><text x="67" y="74" text-anchor="middle" font-size="9.5">content + components</text>
+    <rect x="160" y="40" width="118" height="46" rx="6" fill="#eef4fc" stroke="#c9c6d0"/><text x="219" y="60" text-anchor="middle" font-size="9.5">RSC render</text><text x="219" y="74" text-anchor="middle" font-size="9.5">tree &rarr; HTML string</text>
+    <rect x="312" y="40" width="118" height="46" rx="6" fill="#eef4fc" stroke="#2563eb" stroke-width="1.4"/><text x="371" y="60" text-anchor="middle" font-size="9.5">static .html</text><text x="371" y="74" text-anchor="middle" font-size="9.5">+ hydration chunks</text>
+    <rect x="464" y="40" width="106" height="46" rx="6" fill="#f5f7fb" stroke="#c9c6d0"/><text x="517" y="60" text-anchor="middle" font-size="9.5">CDN serves</text><text x="517" y="74" text-anchor="middle" font-size="9.5">HTML instantly</text>
+    <rect x="604" y="40" width="88" height="46" rx="6" fill="#fbeef4" stroke="#d24b7c"/><text x="648" y="60" text-anchor="middle" font-size="9">hydrate 6</text><text x="648" y="74" text-anchor="middle" font-size="9">islands</text>
+  </g>
+  <line x1="126" y1="63" x2="158" y2="63" stroke="#2563eb" stroke-width="1.4" marker-end="url(#arD)"/>
+  <line x1="278" y1="63" x2="310" y2="63" stroke="#2563eb" stroke-width="1.4" marker-end="url(#arD)"/>
+  <line x1="430" y1="63" x2="462" y2="63" stroke="#2563eb" stroke-width="1.4" marker-end="url(#arD)"/>
+  <line x1="570" y1="63" x2="602" y2="63" stroke="#2563eb" stroke-width="1.4" marker-end="url(#arD)"/>
+  <text x="200" y="26" text-anchor="middle" font-size="9" fill="#b3266b" font-weight="700">— build time (next build) —</text>
+  <text x="560" y="26" text-anchor="middle" font-size="9" fill="#b3266b" font-weight="700">— request time —</text>
+</svg>
+</div>
+<figcaption><span class="lbl">Figure 5.3</span> &mdash; The rendering pipeline. Twelve pages are fully
+prerendered; the browser receives finished HTML and only wires up the six interactive components.</figcaption>
+</div>
+
+<h2>5. The content export catalogue</h2>
+<p>For reference, the 36 exports of <span class="mono">content.ts</span>, grouped by the page area they
+feed:</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Area</th><th>Exports</th></tr></thead>
+  <tbody>
+    <tr><td>Global / chrome</td><td><span class="mono">siteConfig, announcement, navGroups, secondaryNav, languages, footerColumns, socialLinks, companyStats, contactEmails</span></td></tr>
+    <tr><td>Homepage</td><td><span class="mono">heroContent, customerLogos, platformTabs, comparisonRows, differentiators, audienceSolutions, audienceExtraLinks, caseStudies, testimonials, homeFaqs, finalCtaOptions, finalCtaAssurances</span></td></tr>
+    <tr><td>AI page</td><td><span class="mono">aiAgents, aiCapabilities, mcpContent, mcpQueries</span></td></tr>
+    <tr><td>Pricing</td><td><span class="mono">pricingSegments, comparisonTable, pricingBenefits, pricingStats, pricingFaqs</span></td></tr>
+    <tr><td>Integrations</td><td><span class="mono">integrations, integrationHighlights</span></td></tr>
+    <tr><td>Blog / About</td><td><span class="mono">blogPosts, blogCategories, awards, officeLocations</span></td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+<!-- ============================================================ 06 -->
+<section class="section">
+<h1>06 — Data &amp; Storage</h1>
+
+<p class="lede">There is no database, and that is a deliberate design decision, not a gap. Data lives in
+exactly three places, and only one of them survives a page reload.</p>
+
+<h2>1. Where data lives</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Store</th><th>What</th><th>Lifetime</th></tr></thead>
+  <tbody>
+    <tr><td>Static typed modules (<span class="mono">lib/content.ts</span>)</td><td>All display content — copy, pricing, testimonials, nav</td><td>Compiled into the build; immutable at runtime</td></tr>
+    <tr><td>In-memory store (<span class="mono">lib/server/mock-db.ts</span>)</td><td>Form submissions (leads, newsletter sign-ups)</td><td>Until the server process restarts</td></tr>
+    <tr><td>The request itself</td><td>Form field values in flight</td><td>The duration of one POST</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>2. The mock store</h2>
+<p><span class="mono">mock-db.ts</span> is a ~48-line module that hangs two arrays off
+<span class="mono">globalThis</span> so they survive Next.js dev hot-reloads (but not restarts). It exposes
+<span class="mono">addLead()</span>, <span class="mono">addNewsletterSubscriber()</span>, and count
+helpers. Records are <span class="mono">unshift</span>ed and never queried, deleted, or persisted. Two
+record shapes are produced:</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Record</th><th>Fields</th></tr></thead>
+  <tbody>
+    <tr><td><span class="mono">LeadRecord</span></td><td><span class="mono">id, firstName, lastName, workEmail, company, hiringVolume, message, createdAt</span></td></tr>
+    <tr><td><span class="mono">NewsletterRecord</span></td><td><span class="mono">id, email, createdAt</span></td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="callout warn">
+<span class="h">Two things to know</span>
+<p>(1) The globals are still named <span class="mono">recruitpilotLeads</span> and
+<span class="mono">recruitpilotNewsletter</span> — a fossil from the project&rsquo;s &ldquo;RecruitPilot&rdquo;
+origin (§14). (2) Because storage is in-memory, submissions are lost on restart and are <em>not</em> shared
+across serverless instances. This is fine for a demo; swap this one file for a real database when you need
+persistence (§15).</p>
+</div>
+
+<h2>3. The &ldquo;real&rdquo; schema is the type catalogue</h2>
+<p>Since there is no database, the project&rsquo;s actual data model is <span class="mono">src/lib/types.ts</span>
+— 27 exported types that describe the shape of every content export. This is what a new developer should
+read to understand &ldquo;what data exists.&rdquo; Highlights: content types
+(<span class="mono">NavGroup, PlatformTab, AiAgent, ComparisonRow, AudienceSolution, CaseStudy,
+Testimonial, PricingPlan, PricingSegment, BlogPost, Award, OfficeLocation, FeatureBlock, Stat</span>), an
+18-member <span class="mono">FeatureIconName</span> union, and a discriminated API union
+(<span class="mono">ApiSuccess&lt;T&gt; | ApiFailure</span>) that forces callers to check
+<span class="mono">success</span> before reading <span class="mono">data</span>.</p>
+
+<h2>4. Privacy properties</h2>
+<ul>
+<li>No analytics, tracking pixels, or telemetry of any kind in the codebase.</li>
+<li>The only outbound requests at runtime are to the form endpoints on the same origin.</li>
+<li>Form data is validated and stored server-side only; nothing is written to the client beyond the
+success/error banner.</li>
+</ul>
+</section>
+
+<!-- ============================================================ 07 -->
+<section class="section">
+<h1>07 — API &amp; Module Reference</h1>
+
+<p class="lede">The site exposes exactly two HTTP endpoints, both POST-only, both structurally identical.
+Their defining property is a validation schema shared verbatim with the client forms.</p>
+
+<h2>1. The two endpoints</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Endpoint</th><th>Body schema</th><th>Responses</th></tr></thead>
+  <tbody>
+    <tr><td><span class="mono">POST /api/demo</span></td><td><span class="mono">demoRequestSchema</span></td><td><span class="badge ok">201</span> LeadRecord · <span class="badge warn">400</span> bad JSON · <span class="badge bad">422</span> validation</td></tr>
+    <tr><td><span class="mono">POST /api/newsletter</span></td><td><span class="mono">newsletterSchema</span></td><td><span class="badge ok">201</span> NewsletterRecord · <span class="badge warn">400</span> · <span class="badge bad">422</span></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>2. Request contracts</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Field</th><th>Constraint</th></tr></thead>
+  <tbody>
+    <tr><td colspan="2"><strong><span class="mono">POST /api/demo</span></strong></td></tr>
+    <tr><td><span class="mono">firstName</span> / <span class="mono">lastName</span></td><td>trimmed string, 2–80 chars</td></tr>
+    <tr><td><span class="mono">workEmail</span></td><td>trimmed, email format, &le; 160 chars</td></tr>
+    <tr><td><span class="mono">company</span></td><td>trimmed string, 2–120 chars</td></tr>
+    <tr><td><span class="mono">hiringVolume</span></td><td>enum: <span class="mono">1-20 | 21-100 | 101-500 | 500+</span></td></tr>
+    <tr><td><span class="mono">message</span></td><td>trimmed, &le; 500 chars, optional (defaults to <span class="mono">""</span>)</td></tr>
+    <tr><td colspan="2"><strong><span class="mono">POST /api/newsletter</span></strong></td></tr>
+    <tr><td><span class="mono">email</span></td><td>trimmed, email format, &le; 160 chars</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>3. The shared-schema pattern</h2>
+<p>Both endpoints and both client forms import the same Zod schema from
+<span class="mono">src/lib/validators.ts</span>. Zod infers the TypeScript type from the schema, so the type
+and the validator cannot drift — the type <em>is</em> the validator. The client validates first for instant
+feedback; the server re-validates because it never trusts the client. Crucially, the server distinguishes
+two failure modes that are commonly conflated: a malformed body yields <strong>400 Bad Request</strong>;
+a well-formed body that fails a constraint yields <strong>422 Unprocessable Entity</strong> with a
+field&nbsp;&rarr;&nbsp;message map. On success it returns <strong>201 Created</strong> with the new record.</p>
+
+<div class="figure">
+<div class="figframe">
+<svg viewBox="0 0 660 330" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <defs><marker id="arE" markerWidth="8" markerHeight="8" refX="7" refY="2.8" orient="auto"><path d="M0,0 L7,2.8 L0,5.6 Z" fill="#24242a"/></marker></defs>
+  <!-- lifelines -->
+  <rect x="20" y="10" width="140" height="20" rx="3" fill="#24242a"/><text x="90" y="24" text-anchor="middle" font-size="9.5" fill="#fff">DemoForm (client)</text>
+  <line x1="90" y1="30" x2="90" y2="308" stroke="#c9c6d0" stroke-dasharray="3 3"/>
+  <rect x="250" y="10" width="150" height="20" rx="3" fill="#24242a"/><text x="325" y="24" text-anchor="middle" font-size="9.5" fill="#fff">/api/demo (server)</text>
+  <line x1="325" y1="30" x2="325" y2="308" stroke="#c9c6d0" stroke-dasharray="3 3"/>
+  <rect x="490" y="10" width="140" height="20" rx="3" fill="#24242a"/><text x="560" y="24" text-anchor="middle" font-size="9.5" fill="#fff">mock-db</text>
+  <line x1="560" y1="30" x2="560" y2="308" stroke="#c9c6d0" stroke-dasharray="3 3"/>
+
+  <!-- step 1 -->
+  <rect x="82" y="44" width="16" height="26" fill="#eef0f4" stroke="#c9c6d0"/>
+  <text x="104" y="55" font-size="8.8">Zod safeParse</text><text x="104" y="66" font-size="8.4" fill="#55555f">(shared schema)</text>
+  <!-- POST -->
+  <line x1="90" y1="84" x2="321" y2="84" stroke="#24242a" stroke-width="1.1" marker-end="url(#arE)"/><text x="200" y="79" text-anchor="middle" font-size="8.8">POST JSON</text>
+  <!-- json parse -->
+  <rect x="317" y="94" width="16" height="22" fill="#eef0f4" stroke="#c9c6d0"/><text x="339" y="108" font-size="8.8">request.json()</text>
+  <line x1="325" y1="126" x2="98" y2="126" stroke="#24242a" stroke-width="0.9" stroke-dasharray="4 2" marker-end="url(#arE)"/><text x="210" y="121" text-anchor="middle" font-size="8.4" fill="#c98a00">400 — malformed JSON</text>
+  <!-- re-parse -->
+  <rect x="317" y="138" width="16" height="26" fill="#eef0f4" stroke="#c9c6d0"/><text x="339" y="149" font-size="8.8">re-validate</text><text x="339" y="159" font-size="8.4" fill="#55555f">never trusts client</text>
+  <line x1="325" y1="174" x2="98" y2="174" stroke="#24242a" stroke-width="0.9" stroke-dasharray="4 2" marker-end="url(#arE)"/><text x="210" y="169" text-anchor="middle" font-size="8.4" fill="#d24b56">422 — field errors</text>
+  <!-- persist -->
+  <line x1="325" y1="196" x2="556" y2="196" stroke="#24242a" stroke-width="1.1" marker-end="url(#arE)"/><text x="440" y="191" text-anchor="middle" font-size="8.8">addLead()</text>
+  <rect x="552" y="206" width="16" height="24" fill="#eef0f4" stroke="#c9c6d0"/><text x="470" y="220" font-size="8.4" fill="#55555f">unshift into globalThis array</text>
+  <line x1="560" y1="240" x2="333" y2="240" stroke="#24242a" stroke-width="0.9" stroke-dasharray="4 2" marker-end="url(#arE)"/><text x="450" y="235" text-anchor="middle" font-size="8.4">LeadRecord</text>
+  <!-- success -->
+  <line x1="325" y1="262" x2="98" y2="262" stroke="#24242a" stroke-width="1.1" marker-end="url(#arE)"/><text x="210" y="257" text-anchor="middle" font-size="8.4" fill="#1f9d54">201 Created</text>
+  <rect x="82" y="272" width="16" height="24" fill="#eef0f4" stroke="#c9c6d0"/><text x="104" y="286" font-size="8.8">render success banner</text>
+  <rect x="470" y="300" width="150" height="18" fill="none" stroke="#c9c6d0" stroke-dasharray="3 2"/><text x="545" y="312" text-anchor="middle" font-size="8" fill="#55555f">lost on restart (in-memory)</text>
+</svg>
+</div>
+<figcaption><span class="lbl">Figure 7.1</span> &mdash; Lead submission sequence. Solid arrows are calls;
+dashed arrows are responses. The same Zod schema runs on both sides of the wire, but the server treats the
+client&rsquo;s result as advisory. Note the two distinct failure codes and the terminal volatility of the
+store.</figcaption>
+</div>
+
+<h2>4. The module &ldquo;API&rdquo;</h2>
+<p>Beyond HTTP, the code&rsquo;s real interface is its module exports. Key ones:</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Module</th><th>Exports</th></tr></thead>
+  <tbody>
+    <tr><td><span class="mono">lib/content.ts</span></td><td>36 typed content constants (see §05)</td></tr>
+    <tr><td><span class="mono">lib/types.ts</span></td><td>27 types incl. the <span class="mono">ApiResponse&lt;T&gt;</span> discriminated union</td></tr>
+    <tr><td><span class="mono">lib/validators.ts</span></td><td><span class="mono">demoRequestSchema</span>, <span class="mono">newsletterSchema</span>, <span class="mono">formatZodError()</span></td></tr>
+    <tr><td><span class="mono">lib/server/mock-db.ts</span></td><td><span class="mono">addLead()</span>, <span class="mono">addNewsletterSubscriber()</span>, count helpers</td></tr>
+    <tr><td><span class="mono">lib/utils.ts</span></td><td><span class="mono">cn()</span> — clsx + tailwind-merge class composer</td></tr>
+    <tr><td><span class="mono">marketing/product-page.tsx</span></td><td><span class="mono">ProductPage</span> — the 14-prop shared template</td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+<!-- ============================================================ 08 -->
+<section class="section">
+<h1>08 — Third-Party Integrations &amp; Dependencies</h1>
+
+<p class="lede">No SDK accounts, no API keys, no cloud services, no auth providers. The complete external
+surface is eight npm packages installed at build time — there are no runtime third-party calls.</p>
+
+<h2>1. Runtime dependencies (8)</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Package</th><th>Version</th><th>Role</th><th>License</th></tr></thead>
+  <tbody>
+    <tr><td><span class="mono">next</span></td><td class="mono">^15.0.0</td><td>Framework — App Router, RSC, routing, build</td><td>MIT</td></tr>
+    <tr><td><span class="mono">react</span></td><td class="mono">^19.0.0</td><td>UI runtime</td><td>MIT</td></tr>
+    <tr><td><span class="mono">react-dom</span></td><td class="mono">^19.0.0</td><td>DOM renderer</td><td>MIT</td></tr>
+    <tr><td><span class="mono">framer-motion</span></td><td class="mono">^12.0.0</td><td>Scroll-reveal animation</td><td>MIT</td></tr>
+    <tr><td><span class="mono">zod</span></td><td class="mono">^3.24.1</td><td>Schema validation (shared client/server)</td><td>MIT</td></tr>
+    <tr><td><span class="mono">lucide-react</span></td><td class="mono">latest ⚠️</td><td>Icon set</td><td>ISC</td></tr>
+    <tr><td><span class="mono">clsx</span></td><td class="mono">^2.1.1</td><td>Conditional class strings</td><td>MIT</td></tr>
+    <tr><td><span class="mono">tailwind-merge</span></td><td class="mono">^2.5.5</td><td>Resolves conflicting Tailwind classes</td><td>MIT</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>2. Dev dependencies (14)</h2>
+<p><span class="mono">typescript ^5.7.2</span>, <span class="mono">tailwindcss ^3.4.17</span>,
+<span class="mono">postcss ^8.4.49</span>, <span class="mono">autoprefixer ^10.4.20</span>,
+<span class="mono">eslint ^9.17.0</span>, <span class="mono">eslint-config-next ^15.0.0</span>,
+<span class="mono">@eslint/eslintrc ^3.2.0</span>, <span class="mono">vitest ^2.1.8</span>,
+<span class="mono">@testing-library/react ^16.1.0</span>,
+<span class="mono">@testing-library/jest-dom ^6.6.3</span>, <span class="mono">jsdom ^25.0.1</span>,
+and the <span class="mono">@types/*</span> packages for Node and React.</p>
+
+<h2>3. Explicitly NOT integrated</h2>
+<ul>
+<li><strong>No LLM / AI API.</strong> The &ldquo;AI&rdquo; features are typed content, not calls.</li>
+<li><strong>No backend service, database, or ORM.</strong></li>
+<li><strong>No authentication, cloud storage, or payments.</strong></li>
+<li><strong>No analytics or error reporting.</strong></li>
+</ul>
+
+<div class="callout warn">
+<span class="h">Supply-chain note</span>
+<p><span class="mono">lucide-react</span> is the only dependency pinned to <span class="mono">latest</span>
+rather than a semantic-version range. This is a reproducibility risk — two installs at different times can
+resolve different code. The first maintenance action (§15) should be to pin it to a specific range.</p>
+</div>
+</section>
+
+<!-- ============================================================ 09 -->
+<section class="section">
+<h1>09 — Installation &amp; Running</h1>
+
+<h2>1. Prerequisites</h2>
+<ul>
+<li><strong>Node.js 18.18+ (20 LTS recommended)</strong> and npm.</li>
+<li>That is all — no database, no environment variables, no <span class="mono">.env</span> file, no
+external services. The project has no runtime configuration.</li>
+</ul>
+
+<h2>2. Install &amp; run</h2>
+<pre>npm install
+npm run dev        <span class="c"># dev server on http://localhost:3000</span></pre>
+<p class="small">On Windows PowerShell, use <span class="mono">npm.cmd</span> if the <span class="mono">npm.ps1</span>
+shim is blocked by execution policy.</p>
+
+<h2>3. Scripts</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Script</th><th>Does</th></tr></thead>
+  <tbody>
+    <tr><td><span class="mono">npm run dev</span></td><td>Dev server with hot reload (<span class="mono">next dev</span>)</td></tr>
+    <tr><td><span class="mono">npm run build</span></td><td>Production build — prerenders the static pages (<span class="mono">next build</span>)</td></tr>
+    <tr><td><span class="mono">npm run start</span></td><td>Serve the production build (<span class="mono">next start</span>)</td></tr>
+    <tr><td><span class="mono">npm run typecheck</span></td><td>Strict type check, no emit (<span class="mono">tsc --noEmit</span>)</td></tr>
+    <tr><td><span class="mono">npm run lint</span></td><td>ESLint (<span class="mono">eslint .</span>)</td></tr>
+    <tr><td><span class="mono">npm run test</span></td><td>Run the Vitest suite once</td></tr>
+    <tr><td><span class="mono">npm run test:watch</span></td><td>Vitest in watch mode</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>4. Smoke test</h2>
+<ol>
+<li>Open <span class="mono">http://localhost:3000</span> — the homepage renders with all 11 sections and the
+scroll-reveal animations.</li>
+<li>Open the mega-menu, switch the platform tabs, expand an FAQ accordion — the six client components should
+respond.</li>
+<li>Go to <span class="mono">/demo</span>, submit the form with valid data — you should see a success banner
+(the lead is stored in memory).</li>
+<li>Submit with an invalid email — you should see inline field errors (422 path).</li>
+<li>Visit <span class="mono">/pricing</span> and toggle the segment tabs; visit <span class="mono">/blog?category=Guides</span>
+to confirm server-side filtering.</li>
+</ol>
+
+<h2>5. Quality gates</h2>
+<p>Before committing, run the three checks manually: <span class="mono">npm run typecheck &amp;&amp;
+npm run lint &amp;&amp; npm run test</span>. There is no CI to enforce them yet (§10), so discipline is the
+only gate today.</p>
+</section>
+
+<!-- ============================================================ 10 -->
+<section class="section">
+<h1>10 — Deployment</h1>
+
+<p class="lede">The site is a standard Next.js App-Router application: mostly static pages plus two tiny
+serverless functions for the forms. It deploys to any Next.js-aware host with zero configuration.</p>
+
+<h2>1. The build &amp; deploy pipeline</h2>
+<div class="figure">
+<div class="figframe">
+<svg viewBox="0 0 700 120" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <defs><marker id="arF" markerWidth="9" markerHeight="9" refX="8" refY="3.2" orient="auto"><path d="M0,0 L8,3.2 L0,6.4 Z" fill="#2563eb"/></marker></defs>
+  <rect x="8" y="38" width="120" height="46" rx="6" fill="#f5f7fb" stroke="#c9c6d0"/><text x="68" y="58" text-anchor="middle" font-size="9.5">git push</text><text x="68" y="72" text-anchor="middle" font-size="8.6" fill="#55555f">dedicated repo</text>
+  <rect x="160" y="38" width="120" height="46" rx="6" fill="#eef4fc" stroke="#c9c6d0"/><text x="220" y="58" text-anchor="middle" font-size="9.5">host runs</text><text x="220" y="72" text-anchor="middle" font-size="8.6" font-family="Consolas, monospace">next build</text>
+  <rect x="312" y="30" width="130" height="30" rx="6" fill="#fff" stroke="#2563eb" stroke-width="1.4"/><text x="377" y="49" text-anchor="middle" font-size="9">12 static pages &rarr; CDN</text>
+  <rect x="312" y="66" width="130" height="30" rx="6" fill="#fff" stroke="#d24b7c"/><text x="377" y="85" text-anchor="middle" font-size="9">2 API routes &rarr; functions</text>
+  <rect x="474" y="38" width="120" height="46" rx="6" fill="#f5f7fb" stroke="#c9c6d0"/><text x="534" y="58" text-anchor="middle" font-size="9.5">HTTPS URL</text><text x="534" y="72" text-anchor="middle" font-size="8.6" fill="#55555f">atomic, rollback-able</text>
+  <line x1="128" y1="61" x2="158" y2="61" stroke="#2563eb" stroke-width="1.4" marker-end="url(#arF)"/>
+  <line x1="280" y1="61" x2="308" y2="61" stroke="#2563eb" stroke-width="1.4" marker-end="url(#arF)"/>
+  <line x1="442" y1="61" x2="472" y2="61" stroke="#2563eb" stroke-width="1.4" marker-end="url(#arF)"/>
+</svg>
+</div>
+<figcaption><span class="lbl">Figure 10.1</span> &mdash; Deployment pipeline. Twelve routes prerender to the
+CDN; the two form routes become serverless functions. Every deploy is atomic and instantly rollback-able —
+there is no database to migrate and no session to drain.</figcaption>
+</div>
+
+<h2>2. Recommended hosts</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Host</th><th>How</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Vercel</strong> (best fit)</td><td>Connect the repo; framework auto-detected as Next.js; no build command or output dir to set. Free HTTPS.</td></tr>
+    <tr><td><strong>Netlify</strong></td><td>Connect the repo with the Next.js runtime plugin.</td></tr>
+    <tr><td><strong>Cloudflare Pages / Node host</strong></td><td>Any host that runs <span class="mono">next build</span> + <span class="mono">next start</span>, or supports the Next.js adapter.</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="small">Because the two form routes are serverless functions, a purely static export
+(<span class="mono">output: 'export'</span>) would drop them — keep the standard Next.js deployment unless
+you first move the forms to an external handler.</p>
+
+<h2>3. Current git state &amp; recommended setup</h2>
+<div class="callout warn">
+<span class="h">The project is untracked</span>
+<p>The folder currently sits <strong>untracked</strong> inside a larger multi-project directory
+(<span class="mono">Digital_Hammerr</span>) and has no commit history of its own. Before any deployment,
+give it a clean dedicated repository:</p>
+</div>
+<pre>cd ismartrecruiter
+git init
+git add .
+git commit -m "Initial commit: iSmartRecruit replica"
+git remote add origin &lt;your-new-repo-url&gt;
+git push -u origin main
+<span class="c"># then connect that repo to Vercel/Netlify</span></pre>
+
+<h2>4. Pre-launch checklist</h2>
+<ul>
+<li><span class="badge warn">do</span> Pin <span class="mono">lucide-react</span> to a version range (§08).</li>
+<li><span class="badge warn">do</span> Add a favicon and Open-Graph image (currently none).</li>
+<li><span class="badge warn">do</span> Replace the in-memory store with a real database or forwarding webhook if leads matter (§06/§15).</li>
+<li><span class="badge warn">do</span> Fix the &ldquo;11 agents vs 7&rdquo; content drift and the <span class="mono">recruitpilot</span> fossil names (§14).</li>
+<li><span class="badge warn">do</span> Add a CI workflow running typecheck + lint + test (§11).</li>
+</ul>
+</section>
+
+<!-- ============================================================ 11 -->
+<section class="section">
+<h1>11 — Testing Guide</h1>
+
+<h2>1. Current state (honest baseline)</h2>
+<p>The project has <strong>3 test files and 10 test cases</strong>, run with Vitest + Testing Library +
+jsdom. There is no CI. Coverage is thin — 2 of 25 components and neither API route, form, nor page is
+exercised — but the tests that exist are unusually well-chosen: rather than snapshotting markup they assert
+<strong>accessibility contracts</strong> and validation behaviour.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>File</th><th>Cases</th><th>Asserts</th></tr></thead>
+  <tbody>
+    <tr><td><span class="mono">lib/validators.test.ts</span></td><td class="num">3</td><td>Valid demo request passes; error formatter shape; newsletter rejects bad email</td></tr>
+    <tr><td><span class="mono">ui/accordion.test.tsx</span></td><td class="num">4</td><td>Render, default-open, switching, collapse</td></tr>
+    <tr><td><span class="mono">ui/tabs.test.tsx</span></td><td class="num">3</td><td>Default selection, panel switch, <span class="mono">aria-controls</span>&harr;<span class="mono">id</span> linkage</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>2. Where to expand first</h2>
+<p>The codebase is unusually testable because the content layer and validators are pure. Highest-value
+additions, in order:</p>
+<ol>
+<li><strong>API route tests</strong> — POST valid/invalid/malformed bodies to both endpoints; assert
+201/422/400 and the response shape.</li>
+<li><strong>Form tests</strong> — client-side validation, the success/error banners, <span class="mono">aria-invalid</span>.</li>
+<li><strong>Content invariants</strong> — a test that <span class="mono">aiAgents.length</span> matches the
+number claimed in the copy (would have caught the drift in §14).</li>
+<li><strong>Mega-menu</strong> — open/close, Escape, outside-click, keyboard focus.</li>
+</ol>
+
+<h2>3. Manual test plan</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>#</th><th>Step</th><th>Expected</th></tr></thead>
+  <tbody>
+    <tr><td>A1</td><td>Load <span class="mono">/</span></td><td>All 11 sections render; reveal animations play (unless reduced-motion)</td></tr>
+    <tr><td>A2</td><td>Open mega-menu, press Escape / click outside</td><td>Menu closes; focus behaves</td></tr>
+    <tr><td>A3</td><td>Switch platform tabs / expand FAQ</td><td>ARIA state updates; only one panel visible</td></tr>
+    <tr><td>B1</td><td>Submit demo form, all valid</td><td>Success banner; lead stored in memory (201)</td></tr>
+    <tr><td>B2</td><td>Submit with bad email / short name</td><td>Inline field errors; <span class="mono">aria-invalid</span> (422)</td></tr>
+    <tr><td>B3</td><td>Subscribe with valid / invalid email</td><td>Status / error message respectively</td></tr>
+    <tr><td>C1</td><td><span class="mono">/pricing</span> — toggle segment tabs</td><td>Plan cards + comparison columns swap</td></tr>
+    <tr><td>C2</td><td><span class="mono">/blog?category=Guides</span></td><td>Server-filtered list; active category has <span class="mono">aria-current</span></td></tr>
+    <tr><td>D1</td><td>Resize to 375 / 768 / 1280 px</td><td>Layout reflows; mega-menu collapses to mobile toggle</td></tr>
+    <tr><td>D2</td><td>OS &ldquo;reduce motion&rdquo; on, reload</td><td>Reveal animations disabled at both CSS and JS layers</td></tr>
+    <tr><td>E1</td><td>Keyboard-only pass (Tab through)</td><td>Skip link works; focus ring visible; all controls reachable</td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+<!-- ============================================================ 12 -->
+<section class="section">
+<h1>12 — Security &amp; Privacy</h1>
+
+<h2>1. Threat surface in one paragraph</h2>
+<p>Because there is no database, no accounts, no cookies, and no user-generated content displayed to other
+users, the attack surface is small. What remains: input validation on the two form endpoints, the
+client/server trust boundary, cross-site scripting via injected content, and the npm supply chain. Each is
+addressed below.</p>
+
+<h2>2. Input validation</h2>
+<ul>
+<li>Both endpoints re-validate every field server-side with Zod (length caps, email format, an enum for
+hiring volume), independent of the client. Malformed JSON is caught and returned as 400; constraint
+failures as 422 (§07).</li>
+<li>The optional <span class="mono">message</span> field is capped at 500 characters, bounding payload size.</li>
+</ul>
+
+<h2>3. XSS posture</h2>
+<ul>
+<li>React escapes all interpolated text by default, and the codebase does <strong>not</strong> use
+<span class="mono">dangerouslySetInnerHTML</span> anywhere — so content and form echoes render as text, not
+markup.</li>
+<li>All content is developer-authored and typed; there is no path for a visitor to inject content that
+another visitor sees.</li>
+<li><em>Recommended hardening:</em> add a Content-Security-Policy header once hosting is chosen.</li>
+</ul>
+
+<h2>4. Trust boundary</h2>
+<p>The shared Zod schema guarantees the client and server apply <em>identical rules</em>, but it does not
+replace server-side validation — the client bundle is fully under the caller&rsquo;s control. The
+architecture&rsquo;s benefit is the elimination of rule <em>drift</em> between the two sides, while the
+server remains the authority (Figure 7.1).</p>
+
+<h2>5. Authentication &amp; secrets</h2>
+<p>Not applicable by design — there are no accounts, sessions, roles, secrets, API keys, or environment
+variables anywhere in the codebase. If a real backend is added later, auth design starts from scratch.</p>
+
+<h2>6. Supply chain (the main real risk)</h2>
+<div class="callout warn">
+<span class="h">Top security to-do</span>
+<p><span class="mono">lucide-react</span> is unpinned (<span class="mono">latest</span>). Pin it, keep the
+lockfile committed, and consider enabling Dependabot / <span class="mono">npm audit</span> in CI. This is the
+single most impactful hardening step for the current scope.</p>
+</div>
+
+<h2>7. Privacy</h2>
+<p>No analytics, tracking, or third-party runtime calls. Lead data is validated and stored server-side
+only. If the mock store is replaced with real persistence, add a privacy notice and a retention policy for
+the collected lead fields (name, work email, company, hiring volume, message).</p>
+</section>
+
+<!-- ============================================================ 13 -->
+<section class="section">
+<h1>13 — Workflows &amp; Diagrams</h1>
+
+<p class="lede">This section collects the whole-system views in one place: the page-request lifecycle, the
+end-user journey, and the module dependency graph. The three-layer model (Fig 5.1), server/client boundary
+(Fig 4.1), template collapsing (Fig 5.2), and form sequence (Fig 7.1) appear in their home sections.</p>
+
+<h2>1. Page-request data flow</h2>
+<div class="figure">
+<div class="figframe">
+<svg viewBox="0 0 700 190" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <defs><marker id="arG" markerWidth="9" markerHeight="9" refX="8" refY="3.2" orient="auto"><path d="M0,0 L8,3.2 L0,6.4 Z" fill="#24242a"/></marker></defs>
+  <rect x="10" y="76" width="96" height="40" rx="6" fill="#f5f7fb" stroke="#c9c6d0"/><text x="58" y="93" text-anchor="middle" font-size="9">visitor</text><text x="58" y="106" text-anchor="middle" font-size="9">requests URL</text>
+  <rect x="140" y="76" width="110" height="40" rx="6" fill="#eef4fc" stroke="#c9c6d0"/><text x="195" y="93" text-anchor="middle" font-size="9">CDN returns</text><text x="195" y="106" text-anchor="middle" font-size="9">prerendered HTML</text>
+  <rect x="284" y="14" width="120" height="34" rx="6" fill="#fff" stroke="#c9c6d0"/><text x="344" y="34" text-anchor="middle" font-size="9">paint (fast, no JS)</text>
+  <rect x="284" y="60" width="120" height="34" rx="6" fill="#fbeef4" stroke="#d24b7c"/><text x="344" y="80" text-anchor="middle" font-size="9">hydrate islands</text>
+  <rect x="284" y="106" width="120" height="34" rx="6" fill="#fff" stroke="#c9c6d0"/><text x="344" y="126" text-anchor="middle" font-size="9">interact (menu/tabs)</text>
+  <rect x="284" y="152" width="120" height="30" rx="6" fill="#fff" stroke="#c9c6d0"/><text x="344" y="171" text-anchor="middle" font-size="9">submit form?</text>
+  <rect x="440" y="152" width="120" height="30" rx="6" fill="#eef4fc" stroke="#2563eb" stroke-width="1.3"/><text x="500" y="171" text-anchor="middle" font-size="9">POST /api/* (§07)</text>
+  <rect x="440" y="60" width="120" height="34" rx="6" fill="#f5f7fb" stroke="#c9c6d0"/><text x="500" y="80" text-anchor="middle" font-size="9">content = build-time</text>
+
+  <line x1="106" y1="96" x2="138" y2="96" stroke="#24242a" stroke-width="1.3" marker-end="url(#arG)"/>
+  <line x1="250" y1="90" x2="282" y2="31" stroke="#24242a" stroke-width="1" marker-end="url(#arG)"/>
+  <line x1="250" y1="96" x2="282" y2="77" stroke="#24242a" stroke-width="1" marker-end="url(#arG)"/>
+  <line x1="344" y1="94" x2="344" y2="104" stroke="#24242a" stroke-width="1" marker-end="url(#arG)"/>
+  <line x1="344" y1="140" x2="344" y2="150" stroke="#24242a" stroke-width="1" marker-end="url(#arG)"/>
+  <line x1="404" y1="167" x2="438" y2="167" stroke="#2563eb" stroke-width="1.3" marker-end="url(#arG)"/>
+  <text x="500" y="112" text-anchor="middle" font-size="8" fill="#55555f">(all display copy is fixed at build;</text>
+  <text x="500" y="123" text-anchor="middle" font-size="8" fill="#55555f">only form POSTs are dynamic)</text>
+</svg>
+</div>
+<figcaption><span class="lbl">Figure 13.1</span> &mdash; Request lifecycle. Every page is static and served
+instantly; the only dynamic path in the whole application is a form POST to one of the two API routes.</figcaption>
+</div>
+
+<h2>2. End-user journey</h2>
+<div class="figure">
+<div class="figframe">
+<svg viewBox="0 0 700 210" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <defs><marker id="arH" markerWidth="8" markerHeight="8" refX="7" refY="2.8" orient="auto"><path d="M0,0 L7,2.8 L0,5.6 Z" fill="#24242a"/></marker></defs>
+  <rect x="12" y="88" width="96" height="32" rx="16" fill="#24242a"/><text x="60" y="108" text-anchor="middle" font-size="9.5" fill="#fff">land on /</text>
+  <rect x="140" y="14" width="120" height="30" rx="6" fill="#f5f7fb" stroke="#c9c6d0"/><text x="200" y="33" text-anchor="middle" font-size="9">/features · /ai</text>
+  <rect x="140" y="52" width="120" height="30" rx="6" fill="#f5f7fb" stroke="#c9c6d0"/><text x="200" y="71" text-anchor="middle" font-size="9">/solutions/*</text>
+  <rect x="140" y="90" width="120" height="30" rx="6" fill="#f5f7fb" stroke="#c9c6d0"/><text x="200" y="109" text-anchor="middle" font-size="9">/pricing</text>
+  <rect x="140" y="128" width="120" height="30" rx="6" fill="#f5f7fb" stroke="#c9c6d0"/><text x="200" y="147" text-anchor="middle" font-size="9">/blog · /integrations</text>
+  <rect x="140" y="166" width="120" height="30" rx="6" fill="#f5f7fb" stroke="#c9c6d0"/><text x="200" y="185" text-anchor="middle" font-size="9">/about</text>
+  <rect x="320" y="80" width="120" height="46" rx="6" fill="#eef4fc" stroke="#2563eb" stroke-width="1.3"/><text x="380" y="100" text-anchor="middle" font-size="9.5">convince &rarr; CTA</text><text x="380" y="114" text-anchor="middle" font-size="8.4" fill="#55555f">"Get a Demo / Custom Pricing"</text>
+  <rect x="470" y="80" width="110" height="46" rx="6" fill="#fbeef4" stroke="#d24b7c"/><text x="525" y="100" text-anchor="middle" font-size="9.5">/demo form</text><text x="525" y="114" text-anchor="middle" font-size="8.4" fill="#55555f">lead capture</text>
+  <rect x="600" y="80" width="92" height="46" rx="6" fill="#f5f7fb" stroke="#c9c6d0"/><text x="646" y="100" text-anchor="middle" font-size="9.5">success</text><text x="646" y="114" text-anchor="middle" font-size="8.4" fill="#55555f">banner + lead</text>
+
+  <line x1="108" y1="104" x2="138" y2="29" stroke="#24242a" stroke-width="0.9" marker-end="url(#arH)"/>
+  <line x1="108" y1="104" x2="138" y2="67" stroke="#24242a" stroke-width="0.9" marker-end="url(#arH)"/>
+  <line x1="108" y1="104" x2="138" y2="105" stroke="#24242a" stroke-width="0.9" marker-end="url(#arH)"/>
+  <line x1="108" y1="104" x2="138" y2="143" stroke="#24242a" stroke-width="0.9" marker-end="url(#arH)"/>
+  <line x1="108" y1="104" x2="138" y2="181" stroke="#24242a" stroke-width="0.9" marker-end="url(#arH)"/>
+  <line x1="260" y1="103" x2="318" y2="103" stroke="#24242a" stroke-width="1.1" marker-end="url(#arH)"/>
+  <line x1="440" y1="103" x2="468" y2="103" stroke="#2563eb" stroke-width="1.3" marker-end="url(#arH)"/>
+  <line x1="580" y1="103" x2="598" y2="103" stroke="#24242a" stroke-width="1.1" marker-end="url(#arH)"/>
+</svg>
+</div>
+<figcaption><span class="lbl">Figure 13.2</span> &mdash; The conversion funnel. Every content page routes the
+visitor toward one goal — requesting a demo — which is the site&rsquo;s single dynamic action.</figcaption>
+</div>
+
+<h2>3. Module dependency graph</h2>
+<div class="figure">
+<div class="figframe">
+<svg viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <defs><marker id="arI" markerWidth="8" markerHeight="8" refX="7" refY="2.8" orient="auto"><path d="M0,0 L7,2.8 L0,5.6 Z" fill="#8a8a93"/></marker></defs>
+  <!-- content core -->
+  <rect x="280" y="14" width="140" height="34" rx="6" fill="#eef4fc" stroke="#2563eb" stroke-width="1.4"/><text x="350" y="30" text-anchor="middle" font-size="10" font-family="Consolas, monospace">lib/content.ts</text><text x="350" y="42" text-anchor="middle" font-size="8" fill="#55555f">imports types.ts</text>
+  <!-- pages -->
+  <rect x="60" y="90" width="150" height="34" rx="6" fill="#f5f7fb" stroke="#c9c6d0"/><text x="135" y="106" text-anchor="middle" font-size="9.5">app/*/page.tsx (14)</text><text x="135" y="118" text-anchor="middle" font-size="8" fill="#55555f">read content, compose</text>
+  <!-- components -->
+  <rect x="490" y="90" width="150" height="34" rx="6" fill="#f5f7fb" stroke="#c9c6d0"/><text x="565" y="106" text-anchor="middle" font-size="9.5">components/** (25)</text><text x="565" y="118" text-anchor="middle" font-size="8" fill="#55555f">import types only</text>
+  <!-- api -->
+  <rect x="60" y="160" width="150" height="34" rx="6" fill="#eef4fc" stroke="#c9c6d0"/><text x="135" y="176" text-anchor="middle" font-size="9.5">api/*/route.ts (2)</text>
+  <!-- validators / mock-db -->
+  <rect x="280" y="160" width="140" height="34" rx="6" fill="#fff" stroke="#c9c6d0"/><text x="350" y="176" text-anchor="middle" font-size="9" font-family="Consolas, monospace">validators.ts</text>
+  <rect x="490" y="160" width="150" height="34" rx="6" fill="#fff" stroke="#c9c6d0"/><text x="565" y="176" text-anchor="middle" font-size="9" font-family="Consolas, monospace">server/mock-db.ts</text>
+  <!-- forms -->
+  <rect x="280" y="90" width="140" height="34" rx="6" fill="#fbeef4" stroke="#d24b7c"/><text x="350" y="106" text-anchor="middle" font-size="9.5">forms/*-form.tsx</text><text x="350" y="118" text-anchor="middle" font-size="8" fill="#55555f">client</text>
+
+  <line x1="300" y1="48" x2="180" y2="88" stroke="#8a8a93" stroke-width="1" marker-end="url(#arI)"/>
+  <line x1="350" y1="48" x2="350" y2="88" stroke="#8a8a93" stroke-width="1" marker-end="url(#arI)"/>
+  <line x1="400" y1="48" x2="520" y2="88" stroke="#8a8a93" stroke-width="1" marker-end="url(#arI)"/>
+  <line x1="210" y1="112" x2="488" y2="108" stroke="#8a8a93" stroke-width="1" marker-end="url(#arI)"/>
+  <text x="350" y="70" text-anchor="middle" font-size="8" fill="#55555f">content flows down</text>
+  <line x1="350" y1="124" x2="350" y2="158" stroke="#8a8a93" stroke-width="1" marker-end="url(#arI)"/>
+  <line x1="210" y1="177" x2="278" y2="177" stroke="#8a8a93" stroke-width="1" marker-end="url(#arI)"/>
+  <line x1="420" y1="177" x2="488" y2="177" stroke="#8a8a93" stroke-width="1" marker-end="url(#arI)"/>
+  <text x="565" y="212" text-anchor="middle" font-size="8" fill="#55555f">forms + routes share validators.ts; routes write mock-db.ts</text>
+</svg>
+</div>
+<figcaption><span class="lbl">Figure 13.3</span> &mdash; Dependency graph. Content and types are the root;
+pages and components read them; the two forms and two routes share <span class="mono">validators.ts</span>;
+the routes are the only writers of the store. The graph is acyclic.</figcaption>
+</div>
+
+<h2>4. Interaction notes</h2>
+<ul>
+<li>Content flows strictly downward: <span class="mono">content.ts</span> &rarr; pages &rarr; components.
+No component imports content values; it imports <em>types</em>.</li>
+<li>The forms and the API routes are the only modules that import <span class="mono">validators.ts</span>,
+which is what keeps the client and server rules identical.</li>
+<li>The API routes are the only writers of <span class="mono">mock-db.ts</span>; nothing reads it back in
+the UI.</li>
+<li>Scroll animation is a cross-cutting wrapper (<span class="mono">Reveal</span>) applied around sections;
+it degrades to a plain container under reduced-motion.</li>
+</ul>
+</section>
+
+<!-- ============================================================ 14 -->
+<section class="section">
+<h1>14 — Known Issues, Content Drift &amp; Roadmap</h1>
+
+<p class="lede">An honest inventory of what is imperfect and what to build next. None of these block the site
+from running; they are the backlog for taking it from &ldquo;convincing replica&rdquo; to
+&ldquo;production-ready product site.&rdquo;</p>
+
+<h2>1. Verified issues &amp; technical debt</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>#</th><th>Issue</th><th>Severity</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Content drift: copy claims &ldquo;11 named agents&rdquo; in 4 places, but <span class="mono">aiAgents</span> defines 7</td><td><span class="badge warn">medium</span></td><td>Semantic drift the type system cannot catch. Fix by interpolating <span class="mono">aiAgents.length</span> (§15).</td></tr>
+    <tr><td>2</td><td>Fossil names: mock store uses globals <span class="mono">recruitpilotLeads</span> / <span class="mono">recruitpilotNewsletter</span></td><td><span class="badge info">low</span></td><td>Leftover from the &ldquo;RecruitPilot&rdquo; origin; functionally inert, cosmetically wrong.</td></tr>
+    <tr><td>3</td><td>No persistence — leads live in a <span class="mono">globalThis</span> array, lost on restart</td><td><span class="badge warn">medium</span></td><td>Intentional for a demo; swap <span class="mono">mock-db.ts</span> for a DB/webhook to keep leads.</td></tr>
+    <tr><td>4</td><td><span class="mono">lucide-react</span> pinned to <span class="mono">latest</span></td><td><span class="badge warn">medium</span></td><td>Reproducibility + supply-chain risk. Pin to a range.</td></tr>
+    <tr><td>5</td><td>No CI/CD; quality gates are manual npm scripts</td><td><span class="badge warn">medium</span></td><td>Nothing prevents a failing commit. Add a workflow (§15).</td></tr>
+    <tr><td>6</td><td>Thin tests — 10 cases over 25 components; routes/forms untested</td><td><span class="badge warn">medium</span></td><td>See §11 for the priority-ordered expansion plan.</td></tr>
+    <tr><td>7</td><td>No favicon or Open-Graph image</td><td><span class="badge info">low</span></td><td>Cosmetic; add before public launch.</td></tr>
+    <tr><td>8</td><td>Blog posts and Login/&ldquo;Read article&rdquo; links resolve to <span class="mono">/demo</span></td><td><span class="badge info">low</span></td><td>No article detail pages and no auth exist; expected for a marketing replica.</td></tr>
+    <tr><td>9</td><td>Untracked in git; no commit history</td><td><span class="badge warn">medium</span></td><td>Give it a dedicated repo before shipping (§10).</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>2. What is genuinely strong (keep it)</h2>
+<ul>
+<li>The single-source-of-truth content layer with <span class="mono">satisfies</span>-validated literal types.</li>
+<li>Template collapsing — six routes behind one component.</li>
+<li>One Zod schema across the client/server trust boundary.</li>
+<li>The dual-layer reduced-motion accessibility strategy and thorough ARIA.</li>
+<li>Server-first rendering with a 24% client footprint.</li>
+</ul>
+
+<h2>3. Roadmap</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Phase</th><th>Work</th></tr></thead>
+  <tbody>
+    <tr><td><strong>0 · Housekeeping</strong></td><td>Dedicated git repo; pin <span class="mono">lucide-react</span>; fix the 11-vs-7 drift and the <span class="mono">recruitpilot</span> names; add favicon + OG image.</td></tr>
+    <tr><td><strong>1 · Ship it</strong></td><td>Deploy to Vercel; add a CI workflow (typecheck + lint + test); wire the demo form to a real destination (DB, CRM webhook, or email).</td></tr>
+    <tr><td><strong>2 · Content ops</strong></td><td>Move copy to a headless CMS <em>or</em> keep the typed module but add a content-validation test (cardinality claims, dead links). Add blog-article detail pages.</td></tr>
+    <tr><td><strong>3 · Real product surfaces</strong></td><td>If this becomes more than marketing: authentication, an app dashboard, and — only then — an actual AI/matching backend to make the &ldquo;agents&rdquo; real. Everything in §01&ndash;§07 is designed to sit in front of that without a rewrite.</td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+<!-- ============================================================ 15 -->
+<section class="section">
+<h1>15 — Build-It-Yourself &amp; Maintenance Guide</h1>
+
+<p class="lede">Everything needed to reproduce this project from an empty folder, and to maintain it once
+built. Follow the phases in order; each produces something runnable.</p>
+
+<h2>1. Rebuild recipe (from scratch)</h2>
+<ol>
+<li><strong>Scaffold.</strong> <span class="mono">npx create-next-app@15</span> with the App Router,
+TypeScript, Tailwind, and <span class="mono">src/</span> directory. Enable ultra-strict TypeScript
+(<span class="mono">noUncheckedIndexedAccess</span>, <span class="mono">exactOptionalPropertyTypes</span>).
+Add <span class="mono">zod</span>, <span class="mono">framer-motion</span>, <span class="mono">lucide-react</span>,
+<span class="mono">clsx</span>, <span class="mono">tailwind-merge</span>.</li>
+<li><strong>Design tokens.</strong> Define the theme in <span class="mono">tailwind.config.ts</span> — six
+colour scales, four shadows, gradients, the 38s marquee keyframe — and one <span class="mono">globals.css</span>
+with resets, the focus ring, the reduced-motion block, and the marquee. Self-host Inter via
+<span class="mono">next/font/google</span>.</li>
+<li><strong>Type catalogue.</strong> Write <span class="mono">lib/types.ts</span> first — the ~27 content
+types <em>are</em> the data model. Include the <span class="mono">FeatureIconName</span> union and the
+<span class="mono">ApiResponse&lt;T&gt;</span> discriminated union.</li>
+<li><strong>Content module.</strong> Write <span class="mono">lib/content.ts</span> — every string as a typed
+constant, each ending in <span class="mono">satisfies&nbsp;readonly&nbsp;T[]</span>. This is the source of
+truth; do not hard-code copy anywhere else.</li>
+<li><strong>Primitives.</strong> Build the <span class="mono">ui/</span> components (Button, Badge, Tabs,
+Accordion, Avatar, Logo, SectionHeader, StarRating), then the <span class="mono">marketing/</span> sections,
+the <span class="mono">FeatureIcon</span> registry (<span class="mono">satisfies Record&lt;FeatureIconName,
+LucideIcon&gt;</span>), and the mega-menu header / footer / announcement bar. Mark only stateful components
+<span class="mono">"use client"</span>.</li>
+<li><strong>The template.</strong> Build <span class="mono">marketing/product-page.tsx</span> as a
+14-prop component, then create the six leaf routes as pure data objects passed to it.</li>
+<li><strong>Pages.</strong> Compose the homepage (11 sections) and the remaining pages from content +
+components; give each its own <span class="mono">metadata</span> export.</li>
+<li><strong>Forms + validation.</strong> Write <span class="mono">lib/validators.ts</span> (Zod), the two
+<span class="mono">api/*/route.ts</span> handlers (400/422/201), <span class="mono">mock-db.ts</span>, and the
+two client forms that share the schema.</li>
+<li><strong>SEO.</strong> Add <span class="mono">sitemap.ts</span> and <span class="mono">robots.ts</span>.</li>
+<li><strong>Quality.</strong> Add Vitest, write a11y-focused tests for Tabs/Accordion and validator tests,
+then wire CI. Run <span class="mono">typecheck &amp;&amp; lint &amp;&amp; test &amp;&amp; build</span>.</li>
+</ol>
+
+<h2>2. Conventions to keep</h2>
+<ul>
+<li><strong>Never hard-code copy.</strong> All strings come from <span class="mono">content.ts</span>.</li>
+<li><strong>Constrain with <span class="mono">satisfies</span></strong>, not annotation, so literal types survive.</li>
+<li><strong>Client is opt-in.</strong> Add <span class="mono">"use client"</span> only when a component needs
+state or a browser API, and keep it at the leaves.</li>
+<li><strong>Share one schema</strong> across each form and its route.</li>
+<li><strong>Compose with <span class="mono">cn()</span></strong> for class names; use design tokens, not raw
+hex, in components.</li>
+</ul>
+
+<h2>3. Common maintenance recipes</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Task</th><th>How</th></tr></thead>
+  <tbody>
+    <tr><td>Change any copy</td><td>Edit the relevant constant in <span class="mono">lib/content.ts</span>. Nothing else.</td></tr>
+    <tr><td>Add a product/solution page</td><td>Create <span class="mono">app/&hellip;/page.tsx</span> that passes a props object to <span class="mono">&lt;ProductPage&gt;</span>; add the URL to <span class="mono">sitemap.ts</span>.</td></tr>
+    <tr><td>Add a nav / footer link</td><td>Edit <span class="mono">navGroups</span> / <span class="mono">footerColumns</span> in <span class="mono">content.ts</span>.</td></tr>
+    <tr><td>Add an icon</td><td>Add it to the union in <span class="mono">types.ts</span> <em>and</em> the registry in <span class="mono">feature-icon.tsx</span> — the <span class="mono">satisfies</span> check enforces both.</td></tr>
+    <tr><td>Add a form field</td><td>Extend the Zod schema in <span class="mono">validators.ts</span>; the type, client form and route all follow from it.</td></tr>
+    <tr><td>Persist leads for real</td><td>Replace the bodies of <span class="mono">addLead</span> / <span class="mono">addNewsletterSubscriber</span> in <span class="mono">mock-db.ts</span> with a DB insert or a webhook POST. No other file changes.</td></tr>
+    <tr><td>Fix the agent-count drift</td><td>In the four copy locations, interpolate <span class="mono">aiAgents.length</span> instead of writing &ldquo;11&rdquo;.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>4. Performance &amp; gotchas</h2>
+<ul>
+<li>Pages are static — performance is a non-issue; the only cost is the six hydration bundles, all small.</li>
+<li>Framer Motion is client-only; keep it wrapped in <span class="mono">Reveal</span> and reduced-motion-aware
+rather than sprinkling motion widely.</li>
+<li>Watch the ultra-strict flags: array index access is possibly <span class="mono">undefined</span>
+(guard it), and optional props must be typed <span class="mono">?: T | undefined</span> deliberately.</li>
+<li>Because the store is in-memory, never rely on a previously submitted lead being present after a deploy
+or restart.</li>
+</ul>
+
+<hr>
+<p class="small">End of dossier. This document describes the project as verified in the source on 21 July
+2026. It is an independent study of a learning/portfolio replica and is not affiliated with or endorsed by
+iSmartRecruit; no proprietary branding or assets of the original are reproduced. Sections 01&ndash;13
+describe the system as built; §14&ndash;§15 are recommendations and rebuild guidance.</p>
+</section>
+
+</body>
+</html>

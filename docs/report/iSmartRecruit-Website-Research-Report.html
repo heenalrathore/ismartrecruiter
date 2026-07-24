@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>iSmartRecruit.com — Website Research Report</title>
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+
+<!-- ============================================================ COVER -->
+<div class="cover">
+  <div class="cbrand">Website Research Report</div>
+  <div class="ckicker">For building a replica</div>
+  <div class="ctitle">iSmartRecruit<span style="color:#7fb0e6">.com</span></div>
+  <div class="crule"></div>
+  <div class="csub">A structured study of an AI-first recruitment-software marketing website —
+  business model, sitemap, page templates, design system, component inventory, diagrams and a
+  Next.js build mapping.</div>
+
+  <div class="cspacer"></div>
+
+  <div class="cbox">
+    <div><b>Target site</b> https://www.ismartrecruit.com/</div>
+    <div><b>Document type</b> Website research &amp; replica study</div>
+    <div><b>Basis</b> Direct study of the live site</div>
+    <div><b>Pages studied</b> Home, Features, Pricing, ATS, CRM, About, Demo</div>
+    <div><b>Prepared</b> 24 July 2026</div>
+  </div>
+
+  <div class="cfoot">Analysis &amp; documentation only — no proprietary assets reproduced. See the IP note in §10.</div>
+</div>
+
+<!-- ============================================================ TOC -->
+<div class="toc">
+  <h1>Contents</h1>
+  <p class="intro">A cover-to-close study organised so a designer or developer can rebuild the
+  site from this document: what it is, how it is structured, how it looks, and how to map it to code.</p>
+  <ol>
+    <li><span class="n">01</span><span class="t">Executive Summary — what the site is, in one page</span><span class="dots"></span><span class="pg">3</span></li>
+    <li><span class="n">02</span><span class="t">Business &amp; Positioning — product, personas, proof points</span><span class="dots"></span><span class="pg">4</span></li>
+    <li><span class="n">03</span><span class="t">Sitemap &amp; Information Architecture — routes &amp; templates</span><span class="dots"></span><span class="pg">5</span></li>
+    <li><span class="n">04</span><span class="t">Global Chrome — announcement bar, mega-menu, footer</span><span class="dots"></span><span class="pg">6</span></li>
+    <li><span class="n">05</span><span class="t">Homepage Anatomy — the 12-section flow</span><span class="dots"></span><span class="pg">7</span></li>
+    <li><span class="n">06</span><span class="t">Page Templates — Product &amp; Solution flowcharts</span><span class="dots"></span><span class="pg">8</span></li>
+    <li><span class="n">07</span><span class="t">Key Pages — Features, Pricing, Demo, About</span><span class="dots"></span><span class="pg">9</span></li>
+    <li><span class="n">08</span><span class="t">Design System — palette, type, buttons</span><span class="dots"></span><span class="pg">10</span></li>
+    <li><span class="n">09</span><span class="t">Component Inventory — the reusable building blocks</span><span class="dots"></span><span class="pg">11</span></li>
+    <li><span class="n">10</span><span class="t">Build Mapping — Next.js + Tailwind &amp; IP note</span><span class="dots"></span><span class="pg">12</span></li>
+  </ol>
+</div>
+
+<!-- ============================================================ 01 -->
+<section class="section">
+  <div class="sechead"><div class="num">1</div><h1>Executive Summary</h1></div>
+
+  <p class="lede">iSmartRecruit.com is a business-to-business <strong>SaaS marketing website</strong>
+  (a lead-generation site) for an AI recruitment platform that bundles three products into one:
+  an <strong>Applicant Tracking System (ATS)</strong>, a <strong>Recruiting / Executive-Search
+  CRM</strong>, and <strong>Recruitment Automation with AI agents</strong>.</p>
+
+  <div class="statcards">
+    <div class="statcard"><span class="big">3-in-1</span><span class="lbl">ATS · CRM · Automation</span></div>
+    <div class="statcard alt"><span class="big">70+</span><span class="lbl">Countries · 10,000+ clients</span></div>
+    <div class="statcard"><span class="big">1</span><span class="lbl">Core CTA · "Get a Demo"</span></div>
+  </div>
+
+  <div class="callout">
+    <span class="h">What the site is built to do</span>
+    <p>Drive demo requests. There is no self-serve signup and no public price — pricing is hidden
+    behind "Get Custom Pricing." Almost every section on every page funnels the visitor toward a
+    personalised demo booking.</p>
+  </div>
+
+  <h2>Trust devices used site-wide</h2>
+  <p>The same proof elements recur across nearly every page — replicate them as shared components:</p>
+  <ul>
+    <li><strong>Scale claim</strong> — "10,000+ recruiters in 70+ countries."</li>
+    <li><strong>Review ratings</strong> — G2 4.8 · Capterra 4.7 · GetApp 4.8 (~4.8/5 average).</li>
+    <li><strong>Six review-platform badges</strong> — Capterra, GetApp, SoftwareAdvice, SourceForge, G2, TrustRadius.</li>
+    <li><strong>Six award badges</strong> (2025–2026 recognitions).</li>
+    <li><strong>Result stats</strong> — 36% lower time-to-hire · 45% more productivity · 39% better candidate satisfaction · 30% lower cost.</li>
+  </ul>
+
+  <div class="callout ok">
+    <span class="h">The one insight that shapes the whole build</span>
+    <p>The site is a <strong>content-driven system of repeatable templates</strong>, not a set of
+    bespoke pages. One long-form homepage plus a <em>Product</em> template, a <em>Solution</em>
+    template, and a handful of content/utility pages account for the entire site.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 02 -->
+<section class="section">
+  <div class="sechead"><div class="num">2</div><h1>Business &amp; Positioning</h1></div>
+
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th style="width:34mm">Aspect</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Product</td><td>AI-first ATS + Recruiting CRM + Automation — "one platform, not three tools"</td></tr>
+      <tr><td>Buyer personas</td><td>(1) Executive Search / retained firms · (2) Recruitment &amp; staffing agencies · (3) Direct employers / in-house TA</td></tr>
+      <tr><td>Leadership</td><td>CEO Amit Ghodasara · Director of Operations Bhavik Boghani</td></tr>
+      <tr><td>Offices</td><td>US (Maryland) · UK (Harrow) · Mexico · India (Gujarat)</td></tr>
+      <tr><td>Scale claims</td><td>2,950+ clients · 9,850+ users · 98,950+ jobs filled · 70+ countries</td></tr>
+      <tr><td>2026 headline push</td><td>"MCP Connector" — search / compare candidates from inside ChatGPT &amp; Claude</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>The three buyer personas</h2>
+  <p>The site repeatedly slices its message three ways. Each persona has its own use-case card on
+  the homepage and its own product/solution pages.</p>
+
+  <div class="figure">
+    <div class="grid3">
+      <div class="card personacard">
+        <div class="tag">Persona 1</div>
+        <div class="t">Executive Search</div>
+        <div class="s">Retained &amp; search-specialist firms. Emphasis: market mapping, AI research
+        agents, off-limits tracking, branded candidate presentations, long-term CRM.</div>
+      </div>
+      <div class="card personacard">
+        <div class="tag">Persona 2</div>
+        <div class="t">Recruitment &amp; Staffing</div>
+        <div class="s">Agencies. Emphasis: AI sourcing, client &amp; candidate CRM, job posting to
+        50+ boards, automated follow-ups, placement tracking.</div>
+      </div>
+      <div class="card personacard">
+        <div class="tag">Persona 3</div>
+        <div class="t">Direct Employers</div>
+        <div class="s">In-house TA teams. Emphasis: full ATS, AI matching, hiring-manager portal,
+        conversational AI, reporting &amp; compliance, on-premise option.</div>
+      </div>
+    </div>
+    <figcaption><span class="lbl">Fig 2.1</span> — Persona segmentation. This three-way split
+    drives the homepage use-case cards and the Solution page set.</figcaption>
+  </div>
+
+  <div class="callout">
+    <span class="h">Design consequence</span>
+    <p>Because messaging is persona-sliced, a single <em>Solution</em> template fed by
+    persona-specific data can render each audience page — the layout is constant, only the copy
+    and feature emphasis change.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 03 -->
+<section class="section">
+  <div class="sechead"><div class="num">3</div><h1>Sitemap &amp; Information Architecture</h1></div>
+
+  <p class="lede">Roughly a dozen distinct page types cover the whole site. The key insight for a
+  replica: <strong>three product pages share one template</strong> and <strong>four solution
+  pages share another</strong> — build two templates, not seven pages.</p>
+
+  <div class="figure">
+    <div class="figframe">
+      <svg viewBox="0 0 720 300" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+        <defs>
+          <style>
+            .box{fill:#f7f9fc;stroke:#c7ccd4;stroke-width:1;rx:6;}
+            .root{fill:#1f3a5f;}
+            .tpl{fill:#eef4fc;stroke:#2f6fc0;}
+            .lbl{font-size:12px;fill:#24242a;}
+            .lblw{font-size:13px;fill:#ffffff;font-weight:700;}
+            .lblb{font-size:11px;fill:#2f6fc0;font-weight:700;}
+            .ln{stroke:#c7ccd4;stroke-width:1.2;fill:none;}
+          </style>
+        </defs>
+
+        <!-- root -->
+        <rect class="box root" x="300" y="10" width="120" height="30" rx="6"/>
+        <text class="lblw" x="360" y="30" text-anchor="middle">/  Home</text>
+
+        <!-- branch lines -->
+        <path class="ln" d="M360,40 V60 M120,60 H620 M120,60 V78 M270,60 V78 M420,60 V78 M620,60 V78"/>
+
+        <!-- level 2 boxes -->
+        <rect class="box" x="60" y="78" width="140" height="28" rx="6"/>
+        <text class="lbl" x="130" y="96" text-anchor="middle">/features</text>
+
+        <rect class="box" x="210" y="78" width="140" height="28" rx="6"/>
+        <text class="lbl" x="280" y="96" text-anchor="middle">/pricing</text>
+
+        <rect class="box" x="360" y="78" width="150" height="28" rx="6"/>
+        <text class="lbl" x="435" y="96" text-anchor="middle">/about · /request-demo</text>
+
+        <rect class="box" x="545" y="78" width="150" height="28" rx="6"/>
+        <text class="lbl" x="620" y="96" text-anchor="middle">/blog · /integrations</text>
+
+        <!-- product template group -->
+        <rect class="box tpl" x="60" y="150" width="290" height="70" rx="8"/>
+        <text class="lblb" x="75" y="168">PRODUCT TEMPLATE  ×3</text>
+        <text class="lbl" x="75" y="186">/applicant-tracking-system</text>
+        <text class="lbl" x="75" y="202">/recruiting-crm-software</text>
+        <text class="lbl" x="75" y="216">/executive-search-software</text>
+
+        <!-- solution template group -->
+        <rect class="box tpl" x="370" y="150" width="290" height="70" rx="8"/>
+        <text class="lblb" x="385" y="168">SOLUTION TEMPLATE  ×4</text>
+        <text class="lbl" x="385" y="186">staffing · rpo</text>
+        <text class="lbl" x="385" y="202">high-volume · startups /</text>
+        <text class="lbl" x="385" y="216">in-house hiring</text>
+
+        <!-- connectors to templates -->
+        <path class="ln" d="M130,106 V135 M205,135 H505 M205,135 V150 M505,135 V150"/>
+
+        <!-- legal row -->
+        <rect class="box" x="230" y="250" width="260" height="28" rx="6"/>
+        <text class="lbl" x="360" y="268" text-anchor="middle">Legal — Privacy · Terms · policies</text>
+        <path class="ln" d="M360,220 V250"/>
+      </svg>
+    </div>
+    <figcaption><span class="lbl">Fig 3.1</span> — Route tree. Blue-outlined boxes are the two
+    reusable templates that collapse seven URLs into two components + data files.</figcaption>
+  </div>
+
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th style="width:58mm">Page</th><th style="width:70mm">Path (original)</th><th>Template</th></tr></thead>
+    <tbody>
+      <tr><td>Home</td><td><code>/</code></td><td>Unique long-form landing</td></tr>
+      <tr><td>Features (all)</td><td><code>/features</code></td><td>Category grid + testimonials</td></tr>
+      <tr><td>Pricing</td><td><code>/best-talent-acquisition-software-pricing</code></td><td>Two-persona pricing + tables</td></tr>
+      <tr><td>Applicant Tracking System</td><td><code>/applicant-tracking-system</code></td><td><strong>Product template</strong></td></tr>
+      <tr><td>Recruiting CRM Software</td><td><code>/recruiting-crm-software</code></td><td><strong>Product template</strong></td></tr>
+      <tr><td>Executive Search Software</td><td><code>/executive-search-software</code></td><td><strong>Product template</strong></td></tr>
+      <tr><td>Request Demo</td><td><code>/request-demo</code></td><td>Form + trust rail</td></tr>
+      <tr><td>About Us</td><td><code>/about-us</code></td><td>Mission / stats / leadership</td></tr>
+      <tr><td>Solutions ×4</td><td>staffing · rpo · high-volume · startups</td><td><strong>Solution template</strong></td></tr>
+      <tr><td>Integrations</td><td>browse-all</td><td>Logo / category grid</td></tr>
+      <tr><td>Blog listing</td><td><code>/blog…</code></td><td>Card grid + filter + pagination</td></tr>
+      <tr><td>Legal</td><td>Privacy · Terms · policies</td><td>Long-form text</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout ok">
+    <span class="h">Template reuse</span>
+    <p>Build once, feed data many times: the <strong>Product</strong> template renders 3 pages and
+    the <strong>Solution</strong> template renders 4. That is 7 pages from 2 components.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 04 -->
+<section class="section">
+  <div class="sechead"><div class="num">4</div><h1>Global Chrome</h1></div>
+  <p class="lede">Three elements appear on every page and belong in a shared root layout: the
+  announcement bar, the sticky navbar with two mega-menus, and the five-column footer.</p>
+
+  <h2>Announcement bar (top, dismissible)</h2>
+  <div class="annbar">🚀  iSmartRecruit MCP Is Now Live! — Search, Compare &amp; Analyse Candidates in ChatGPT &amp; Claude  ·  Learn More →</div>
+
+  <h2>Sticky navbar &amp; the Features mega-menu</h2>
+  <div class="figure">
+    <div class="menudiag">
+      <div class="bar">
+        <span class="logo">iSmartRecruit</span>
+        <span>Features ▾</span><span>Pricing</span><span>Blog</span><span>Resources ▾</span>
+        <span class="sp"></span>
+        <span class="ghost">EN ▾</span><span class="ghost">Login</span><span class="pill">Get a Demo</span>
+      </div>
+      <div class="drop">
+        <div class="col">
+          <div class="ch">AI Capabilities</div>
+          <ul>
+            <li>AI Agents</li><li>AI Matching</li><li>Generative AI</li>
+            <li>Conversational AI</li><li>MCP Connector</li>
+          </ul>
+        </div>
+        <div class="col">
+          <div class="ch">Platform Capabilities</div>
+          <ul>
+            <li>Applicant Tracking</li><li>Recruiting CRM</li><li>Recruitment Automation</li>
+            <li>Recruitment Marketing</li><li>Reporting &amp; Compliance</li><li>Team Collaboration</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <figcaption><span class="lbl">Fig 4.1</span> — Navbar with the two-column Features dropdown.
+    A second dropdown ("Resources") lists Blogs, Job Descriptions, Podcasts, Webinars, Glossary,
+    E-Books, Case Studies and FAQs.</figcaption>
+  </div>
+
+  <h2>Footer (five columns)</h2>
+  <div class="figure">
+    <div class="footerdiag">
+      <div class="fc brand">
+        <div class="logo">iSmartRecruit</div>
+        <div class="tag">Next-Gen Recruitment with AI</div>
+        <div style="margin-top:2mm">Social · App stores · Award badges</div>
+      </div>
+      <div class="fc"><div class="h">Products</div><div>Executive Search<br>Recruiting CRM<br>Applicant Tracking</div></div>
+      <div class="fc"><div class="h">Resources</div><div>Alternatives<br>Comparisons<br>Refer a Friend<br>Reseller (VAR)<br>Readiness Screening<br>Write for Us</div></div>
+      <div class="fc"><div class="h">Company</div><div>About · Awards<br>Careers · Press Kit<br>GDPR · Status<br>Terms · Privacy<br>Risk / Incident policies</div></div>
+      <div class="fc"><div class="h">Contact</div><div>Support email<br>Sales email<br>Partnership email<br>US · UK · MX · IN offices</div></div>
+    </div>
+    <figcaption><span class="lbl">Fig 4.2</span> — Footer layout. Also present site-wide: a
+    cookie-consent banner and a floating "Ask AI About iSmartRecruit" widget.</figcaption>
+  </div>
+</section>
+
+<!-- ============================================================ 05 -->
+<section class="section">
+  <div class="sechead"><div class="num">5</div><h1>Homepage Anatomy</h1></div>
+  <p class="lede">The flagship page is a twelve-section vertical narrative. Each section is a
+  candidate for its own reusable component (named in <span class="mut">grey</span>).</p>
+
+  <div class="flow">
+    <div class="flowstep"><div class="dot">1</div><div class="body"><b>Announcement bar</b> — <span class="d">MCP-live banner. <span class="mut">→ AnnouncementBar</span></span></div></div>
+    <div class="flowstep"><div class="dot">2</div><div class="body"><b>Hero</b> — <span class="d">H1 "AI Recruitment Software…", sub-headline, two CTAs (Get a Demo / Explore AI Capabilities), avatar illustrations. <span class="mut">→ Hero</span></span></div></div>
+    <div class="flowstep"><div class="dot">3</div><div class="body"><b>Client logo marquee</b> — <span class="d">"Trusted by … globally", infinite-scroll of 15+ logos. <span class="mut">→ LogoMarquee</span></span></div></div>
+    <div class="flowstep"><div class="dot">4</div><div class="body"><b>Product overview (tabbed)</b> — <span class="d">3 tabs: ATS / CRM / Automation, each with bullets + Explore link. <span class="mut">→ ProductTabs</span></span></div></div>
+    <div class="flowstep"><div class="dot">5</div><div class="body"><b>AI workforce</b> — <span class="d">7 named agents with portraits + Generative / Conversational / Matching / MCP sub-blocks. <span class="mut">→ AIWorkforce</span></span></div></div>
+    <div class="flowstep"><div class="dot">6</div><div class="body"><b>Differentiation table</b> — <span class="d">rows = capabilities, columns = Traditional ATS / Competitors / iSmartRecruit. <span class="mut">→ ComparisonTable</span></span></div></div>
+    <div class="flowstep"><div class="dot">7</div><div class="body"><b>Use-case cards</b> — <span class="d">3 persona cards + links to Staffing / RPO / High-Volume / Startups. <span class="mut">→ UseCaseCards</span></span></div></div>
+    <div class="flowstep"><div class="dot">8</div><div class="body"><b>Case studies</b> — <span class="d">3 featured result cards with metrics. <span class="mut">→ CaseStudyCards</span></span></div></div>
+    <div class="flowstep"><div class="dot">9</div><div class="body"><b>Testimonials carousel</b> — <span class="d">6 rotating quotes with headshots. <span class="mut">→ TestimonialCarousel</span></span></div></div>
+    <div class="flowstep"><div class="dot">10</div><div class="body"><b>Integrations grid</b> — <span class="d">"Fits the stack you already use", 23+ logos. <span class="mut">→ IntegrationsGrid</span></span></div></div>
+    <div class="flowstep"><div class="dot">11</div><div class="body"><b>FAQ accordion</b> — <span class="d">"Questions recruiters ask before switching", 6 Q&amp;A. <span class="mut">→ FAQ</span></span></div></div>
+    <div class="flowstep"><div class="dot">12</div><div class="body"><b>Final CTA</b> — <span class="d">3 cards: Book demo / See pricing / On-premise. <span class="mut">→ CTABand</span></span></div></div>
+  </div>
+</section>
+
+<!-- ============================================================ 06 -->
+<section class="section">
+  <div class="sechead"><div class="num">6</div><h1>Page Templates</h1></div>
+  <p class="lede">Two templates carry most of the site. Reproduce these as data-driven components
+  and the product and solution pages fall out for free.</p>
+
+  <h2>Product template — ATS / CRM / Executive Search</h2>
+  <div class="figure">
+    <div class="figframe">
+      <div class="chipflow">
+        <span class="chip navy">Hero + screenshot</span><span class="arr">→</span>
+        <span class="chip">Review-ratings strip</span><span class="arr">→</span>
+        <span class="chip">Pain-points list</span><span class="arr">→</span>
+        <span class="chip">3 AI-feature cards</span><span class="arr">→</span>
+        <span class="chip">Alternating text/image rows</span><span class="arr">→</span>
+        <span class="chip">Secondary feature cards</span><span class="arr">→</span>
+        <span class="chip">GDPR / compliance</span><span class="arr">→</span>
+        <span class="chip">~12 benefit bullets</span><span class="arr">→</span>
+        <span class="chip">FAQ accordion</span><span class="arr">→</span>
+        <span class="chip">"AI Orbit" teaser</span><span class="arr">→</span>
+        <span class="chip">Data-migration band</span><span class="arr">→</span>
+        <span class="chip">Video CTA</span><span class="arr">→</span>
+        <span class="chip navy">Bottom CTA band</span>
+      </div>
+    </div>
+    <figcaption><span class="lbl">Fig 6.1</span> — Product-page flow. Sample H1s: ATS "Best
+    Applicant Tracking System for SMBs"; CRM "Best Recruiting CRM Software for Staffing &amp;
+    Recruitment Agencies."</figcaption>
+  </div>
+
+  <h2>Solution template — Staffing / RPO / High-Volume / Startups</h2>
+  <div class="figure">
+    <div class="figframe">
+      <div class="chipflow">
+        <span class="chip navy">Hero</span><span class="arr">→</span>
+        <span class="chip">Social proof</span><span class="arr">→</span>
+        <span class="chip">Persona-specific feature blocks</span><span class="arr">→</span>
+        <span class="chip">Benefits</span><span class="arr">→</span>
+        <span class="chip">FAQ</span><span class="arr">→</span>
+        <span class="chip navy">CTA band</span>
+      </div>
+    </div>
+    <figcaption><span class="lbl">Fig 6.2</span> — Solution-page flow. Same skeleton for all four
+    audiences; only copy and feature emphasis change per persona.</figcaption>
+  </div>
+
+  <div class="callout">
+    <span class="h">Shared sub-components</span>
+    <p>Both templates reuse the hero, review-ratings strip, FAQ accordion, video-CTA and CTA band
+    from the homepage set — so the marginal cost of each new page is a data file, not a layout.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 07 -->
+<section class="section">
+  <div class="sechead"><div class="num">7</div><h1>Key Pages</h1></div>
+
+  <h2>Features</h2>
+  <p>H1 "Every tool your recruitment team needs, in one connected platform." Six category blocks —
+  Recruitment Marketing, ATS, Recruiting CRM, AI Features, Recruitment Automation, Integrations —
+  each a feature grid with an inline testimonial; a trust strip; a competitor-comparison band; and
+  a final "Ready to see it in action?" CTA.</p>
+
+  <h2>Pricing</h2>
+  <p>H1 "Talent Acquisition Software for Agencies &amp; In-House Teams…." Prices are hidden — every
+  plan shows a "$XX per user/month" placeholder and a <strong>"Get Custom Pricing"</strong> CTA —
+  so tier limits (candidate counts, active jobs) carry the differentiation, not dollar figures.</p>
+
+  <div class="figure">
+    <div class="grid3">
+      <div class="tiercard"><div class="nm">Starter</div><div class="pr">$XX<small>/user/mo</small></div><div class="s small">Up to 5 active jobs · 10,000 candidates</div><div class="cta">Get Custom Pricing →</div></div>
+      <div class="tiercard pop"><span class="badge">Most Popular</span><div class="nm" style="margin-top:1mm">Growth</div><div class="pr">$XX<small>/user/mo</small></div><div class="s small">Up to 15 active jobs · unlimited candidates</div><div class="cta">Get Custom Pricing →</div></div>
+      <div class="tiercard"><div class="nm">Pro</div><div class="pr">$XX<small>/user/mo</small></div><div class="s small">Unlimited jobs · unlimited candidates</div><div class="cta">Get Custom Pricing →</div></div>
+    </div>
+    <figcaption><span class="lbl">Fig 7.1</span> — Corporate/in-house tiers (a parallel
+    Agency block offers Startup / Professional). Below the cards sit large module-grouped
+    feature-comparison tables, result stats, testimonials, award badges and a 14-item FAQ.</figcaption>
+  </div>
+
+  <h2>Request Demo</h2>
+  <p>H1 "Get a Personalised Walkthrough" (a 45-minute tailored session). A form on the left, a
+  trust rail on the right (ratings, testimonial, 10-logo carousel, result-stat grid, FAQ).</p>
+  <div class="figure">
+    <div class="fieldlist">
+      <div class="field">First Name <span class="rq">*</span> <span class="ty">text</span></div>
+      <div class="field">Last Name <span class="ty">text</span></div>
+      <div class="field">Company Name <span class="ty">text</span></div>
+      <div class="field">Email <span class="rq">*</span> <span class="ty">email</span></div>
+      <div class="field">Phone <span class="ty">tel</span></div>
+      <div class="field">Message <span class="ty">textarea</span></div>
+      <div class="field">Select Staff <span class="ty">dropdown · round-robin</span></div>
+      <div class="field">Time Zone <span class="rq">*</span> <span class="ty">dropdown</span></div>
+      <div class="field">Availability <span class="ty">date/time slot picker</span></div>
+      <div class="field" style="background:#eef4fc;border-color:#cfe0f4;color:#1f3a5f;font-weight:700">Submit → "Request a Free Demo"</div>
+    </div>
+    <figcaption><span class="lbl">Fig 7.2</span> — Demo form fields (<span class="rq">*</span> = required).</figcaption>
+  </div>
+
+  <h2>About</h2>
+  <p>H1 "We are on a mission to smartly transform Corporate HRs, Staffing Agencies and Executive
+  Search Firms." Mission intro → stat band → leadership cards → vision/mission boxes → office cards
+  → demo-video CTA.</p>
+  <div class="statcards">
+    <div class="statcard"><span class="big">2,950+</span><span class="lbl">Clients</span></div>
+    <div class="statcard"><span class="big">9,850+</span><span class="lbl">Users</span></div>
+    <div class="statcard"><span class="big">98,950+</span><span class="lbl">Jobs Filled</span></div>
+    <div class="statcard alt"><span class="big">4</span><span class="lbl">Global Offices</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ 08 -->
+<section class="section">
+  <div class="sechead"><div class="num">8</div><h1>Design System</h1></div>
+  <p class="lede">Clean, spacious, corporate blue; card-heavy with generous white space; a modern
+  geometric sans-serif; product-dashboard screenshots and illustrated avatars.</p>
+
+  <h2>Palette</h2>
+  <p class="swatchlbl">Primary blue scale — buttons, links, nav accents:</p>
+  <div class="swatchrow">
+    <div class="swatch light" style="background:#eff6ff"><span style="color:#1f3a5f">#eff6ff</span></div>
+    <div class="swatch light" style="background:#bfdbfe"><span style="color:#1f3a5f">#bfdbfe</span></div>
+    <div class="swatch" style="background:#60a5fa"><span>#60a5fa</span></div>
+    <div class="swatch" style="background:#3b82f6"><span>#3b82f6</span></div>
+    <div class="swatch" style="background:#2563eb"><span>#2563eb</span></div>
+    <div class="swatch" style="background:#1d4ed8"><span>#1d4ed8</span></div>
+    <div class="swatch" style="background:#172554"><span>#172554</span></div>
+  </div>
+  <p class="swatchlbl">Ink / neutral scale — text &amp; light section backgrounds:</p>
+  <div class="swatchrow">
+    <div class="swatch light" style="background:#f8fafc"><span style="color:#1f3a5f">#f8fafc</span></div>
+    <div class="swatch light" style="background:#e2e8f0"><span style="color:#1f3a5f">#e2e8f0</span></div>
+    <div class="swatch light" style="background:#94a3b8"><span style="color:#1f3a5f">#94a3b8</span></div>
+    <div class="swatch" style="background:#475569"><span>#475569</span></div>
+    <div class="swatch" style="background:#1e293b"><span>#1e293b</span></div>
+    <div class="swatch" style="background:#0f172a"><span>#0f172a</span></div>
+  </div>
+  <p class="small mut">Backgrounds alternate white / very-light-gray between sections; body text is
+  dark charcoal; subtle blue→violet gradient overlays appear on some bands. Exact production hex,
+  font family and spacing should be captured from the live site's computed styles for a truly
+  pixel-perfect match — the values above are the observed working approximation.</p>
+
+  <h2>Typography</h2>
+  <div class="specimen">
+    <div class="xl">Aa — Headline, bold geometric sans</div>
+    <div class="lg">Aa — Subhead, medium weight</div>
+    <div class="bd">Aa — Body copy, regular ~14–16px, line-height ~1.5</div>
+    <div class="sm">Aa — Caption / label, ~12–13px</div>
+    <div class="meta">font-family: modern geometric sans-serif (e.g. Inter / system-ui fallback)</div>
+  </div>
+
+  <h2>Buttons</h2>
+  <div style="margin:2mm 0">
+    <span class="btnmock primary">Get a Demo</span>
+    <span class="btnmock secondary">Explore AI Capabilities</span>
+    <span class="btnmock link">Learn more →</span>
+  </div>
+  <p class="small mut">Primary = solid blue / white text / rounded corners. Secondary = light-tinted
+  with blue text. Link-style CTAs use blue text with a trailing arrow icon.</p>
+</section>
+
+<!-- ============================================================ 09 -->
+<section class="section">
+  <div class="sechead"><div class="num">9</div><h1>Component Inventory</h1></div>
+  <p class="lede">The reusable building blocks a component-based rebuild should implement once and
+  reuse across pages.</p>
+
+  <div class="grid3">
+    <div class="card"><div class="t">Announcement bar</div><div class="s">Dismissible top strip with icon + link.</div></div>
+    <div class="card"><div class="t">Sticky navbar + mega-menu</div><div class="s">Two-column dropdowns, mobile drawer, lang + CTA.</div></div>
+    <div class="card"><div class="t">Five-column footer</div><div class="s">Products / Resources / Company / Contact + badges.</div></div>
+    <div class="card"><div class="t">Logo marquee</div><div class="s">Infinite horizontal scroll of client logos.</div></div>
+    <div class="card"><div class="t">Tabbed feature switcher</div><div class="s">ATS / CRM / Automation tab panels.</div></div>
+    <div class="card"><div class="t">Testimonial carousel</div><div class="s">Rotating quotes with headshots.</div></div>
+    <div class="card"><div class="t">FAQ accordion</div><div class="s">Expand/collapse Q&amp;A list.</div></div>
+    <div class="card"><div class="t">Comparison table</div><div class="s">Capabilities × competitor columns, check icons.</div></div>
+    <div class="card"><div class="t">Stat band</div><div class="s">Big-number result metrics row.</div></div>
+    <div class="card"><div class="t">Review-badge strip</div><div class="s">G2 / Capterra / GetApp ratings + platform logos.</div></div>
+    <div class="card"><div class="t">Award-badge row</div><div class="s">2025–2026 recognition badges.</div></div>
+    <div class="card"><div class="t">Video CTA</div><div class="s">Play-button overlay on a poster frame.</div></div>
+    <div class="card"><div class="t">Feature rows</div><div class="s">Alternating left/right text + screenshot.</div></div>
+    <div class="card"><div class="t">Card grids (3-up)</div><div class="s">Use-cases, case studies, features.</div></div>
+    <div class="card"><div class="t">Pricing plan cards</div><div class="s">Tiered cards with "Most Popular" flag.</div></div>
+    <div class="card"><div class="t">Demo form + trust rail</div><div class="s">Validated form beside proof column.</div></div>
+    <div class="card"><div class="t">Cookie banner</div><div class="s">Consent notice + privacy link.</div></div>
+    <div class="card"><div class="t">Floating AI widget</div><div class="s">"Ask AI About iSmartRecruit".</div></div>
+  </div>
+</section>
+
+<!-- ============================================================ 10 -->
+<section class="section">
+  <div class="sechead"><div class="num">10</div><h1>Build Mapping — Next.js + Tailwind</h1></div>
+  <p class="lede">How the observed site maps to a modern component-based implementation.</p>
+
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th style="width:60mm">Site pattern</th><th>Implementation approach</th></tr></thead>
+    <tbody>
+      <tr><td>Routes mirror the sitemap</td><td>Next.js App Router — file routes map 1:1; one root <code>layout.tsx</code> supplies announcement bar + navbar + footer to all pages</td></tr>
+      <tr><td>Copy, logos, stats repeat everywhere</td><td>Content-as-data — every headline, bullet, testimonial and stat in typed <code>lib/content</code> objects; sections render from data</td></tr>
+      <tr><td>3 product + 4 solution pages</td><td>Two shared templates (Product, Solution) + per-page data files → 7 pages from 2 components</td></tr>
+      <tr><td>Corporate-blue design tokens</td><td>Tailwind config as the single home for colors, font, spacing, radius</td></tr>
+      <tr><td>Marquee, carousel, tabs, accordion, reveals</td><td>Framer Motion for animation; accessible tab/accordion primitives</td></tr>
+      <tr><td>Demo &amp; newsletter forms</td><td>react-hook-form + zod validation; POST to a stub API route (the real endpoint is private)</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout ok">
+    <span class="h">Two ideas do most of the work</span>
+    <p><strong>Content-as-data</strong> keeps markup free of copy so pages are pixel-perfect today
+    and trivial to rebrand later. <strong>Template collapsing</strong> turns ~18 URLs into a small
+    set of components plus data files.</p>
+  </div>
+
+  <h2>IP note</h2>
+  <div class="callout warn">
+    <span class="h">Read before publishing</span>
+    <p>The layout, component system and interaction patterns documented here are freely reusable.
+    The brand name, logos, product screenshots, award badges, client logos, testimonials and
+    marketing copy are iSmartRecruit's intellectual property — fine to mirror for private
+    learning/practice, but swap them for your own before anything goes public, commercial, or
+    competing. This report is original analysis and embeds none of those proprietary assets.</p>
+  </div>
+
+  <hr>
+  <p class="small mut">iSmartRecruit.com — Website Research Report · Prepared 24 July 2026 · Analysis &amp; documentation only.</p>
+</section>
+
+</body>
+</html>
