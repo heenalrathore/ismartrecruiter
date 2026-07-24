@@ -35,7 +35,7 @@ export default function DirectEmployersPage() {
       description="A complete ATS with AI sourcing, automated workflows and hiring manager collaboration built in — for teams hiring their own people at scale."
       faqs={[
         {
-          question: "Is iSmartRecruit suitable for in-house talent acquisition teams?",
+          question: "Is ObliqAI Recruiter suitable for in-house talent acquisition teams?",
           answer:
             "Yes. The corporate plans are built around internal hiring: a branded careers page, hiring manager collaboration, structured scorecards, approval workflows and reporting, with unlimited users on every tier."
         },
@@ -116,7 +116,7 @@ export default function DirectEmployersPage() {
         },
         {
           title: "On-premise deployment",
-          description: "Run iSmartRecruit inside your own infrastructure for full data control.",
+          description: "Run ObliqAI Recruiter inside your own infrastructure for full data control.",
           icon: "shield",
           bullets: ["Your infrastructure", "Full data ownership", "Enterprise support"]
         }

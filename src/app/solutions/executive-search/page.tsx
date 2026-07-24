@@ -37,7 +37,7 @@ export default function ExecutiveSearchPage() {
         {
           question: "Which recruitment software is best for executive search firms?",
           answer:
-            "Executive search needs four things a standard ATS does not provide: market mapping, off-limits tracking, passive candidate research, and branded client presentations. iSmartRecruit ships all four alongside a dedicated executive research agent."
+            "Executive search needs four things a standard ATS does not provide: market mapping, off-limits tracking, passive candidate research, and branded client presentations. ObliqAI Recruiter ships all four alongside a dedicated executive research agent."
         },
         {
           question: "How does the executive research agent work?",
@@ -55,9 +55,9 @@ export default function ExecutiveSearchPage() {
             "Yes. Assignments can be restricted to named consultants, with the client and role details hidden from the wider team and excluded from general search results."
         },
         {
-          question: "How does iSmartRecruit compare to Invenias, Cluen or Clockwork?",
+          question: "How does ObliqAI Recruiter compare to Invenias, Cluen or Clockwork?",
           answer:
-            "The core difference is that AI is integrated rather than added on, and iSmartRecruit was an early adopter of MCP for natural-language database access. Migration from all three is a supported, included path."
+            "The core difference is that AI is integrated rather than added on, and ObliqAI Recruiter was an early adopter of MCP for natural-language database access. Migration from all three is a supported, included path."
         },
         {
           question: "Can clients review shortlists directly?",

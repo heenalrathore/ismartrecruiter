@@ -1,4 +1,4 @@
--- iSmartRecruit replica — persistent storage for the two marketing forms.
+-- ObliqAI Recruiter replica — persistent storage for the two marketing forms.
 --
 -- Both tables have Row Level Security enabled with NO policies, so they are
 -- deny-by-default: unreachable from the browser (anon/authenticated keys).

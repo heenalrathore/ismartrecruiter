@@ -9,7 +9,7 @@ import { customerLogos, finalCtaAssurances, testimonials } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Get a Demo",
   description:
-    "Book a personalized 60-minute iSmartRecruit demo built around your recruitment type — agency, executive search, staffing or in-house."
+    "Book a personalized 60-minute ObliqAI Recruiter demo built around your recruitment type — agency, executive search, staffing or in-house."
 };
 
 const agenda = [
@@ -32,7 +32,7 @@ export default function DemoPage() {
                 Personalized Demo
               </span>
               <h1 className="mt-6 text-4xl font-extrabold leading-tight tracking-tight md:text-5xl">
-                See iSmartRecruit working with your recruitment workflow
+                See ObliqAI Recruiter working with your recruitment workflow
               </h1>
               <p className="mt-5 text-lg leading-8 text-white/85">
                 No commitment. A 60-minute walkthrough built around how your team actually recruits.

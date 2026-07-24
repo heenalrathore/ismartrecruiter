@@ -17,7 +17,7 @@ export function CtaBand({ className }: CtaBandProps) {
             Start with a demo. Switch when you&rsquo;re ready.
           </h2>
           <p className="mt-4 text-base leading-7 text-ink-300">
-            No commitment to see iSmartRecruit working with your recruitment workflow.
+            No commitment to see ObliqAI Recruiter working with your recruitment workflow.
           </p>
         </div>
 

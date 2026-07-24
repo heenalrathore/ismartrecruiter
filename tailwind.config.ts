@@ -54,7 +54,7 @@ const config: Config = {
           500: "#f43f5e",
           600: "#e11d48"
         },
-        // iSmartRecruit 2.0 brand hero scale (blue -> purple -> magenta)
+        // ObliqAI Recruiter brand hero scale (blue -> purple -> magenta)
         purple: {
           100: "#ede7f6",
           200: "#d1c4e9",
@@ -99,7 +99,7 @@ const config: Config = {
         "subtle-grid":
           "linear-gradient(rgba(15,23,42,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,0.05) 1px, transparent 1px)",
         "dot-grid": "radial-gradient(rgba(255,255,255,0.14) 1px, transparent 1px)",
-        // iSmartRecruit 2.0 diagonal hero: blue -> purple -> magenta
+        // ObliqAI Recruiter diagonal hero: blue -> purple -> magenta
         "gradient-hero": "linear-gradient(135deg, #0d47a1 0%, #512da8 52%, #8e24aa 100%)",
         // radial glow overlay layered on top of the hero for depth
         "gradient-hero-glow":

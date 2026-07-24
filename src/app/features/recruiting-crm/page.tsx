@@ -42,7 +42,7 @@ export default function RecruitingCrmPage() {
         {
           question: "Do I need both an ATS and a CRM?",
           answer:
-            "If you place people repeatedly, yes. The ATS runs today's roles; the CRM is what makes the next one faster. iSmartRecruit includes both on a shared data layer, so there is no syncing between them."
+            "If you place people repeatedly, yes. The ATS runs today's roles; the CRM is what makes the next one faster. ObliqAI Recruiter includes both on a shared data layer, so there is no syncing between them."
         },
         {
           question: "What is off-limits tracking?",

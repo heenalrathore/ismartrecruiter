@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "Pricing",
   description:
-    "iSmartRecruit pricing for recruitment agencies, executive search firms and in-house talent acquisition teams. Every plan includes free monthly AI credits."
+    "ObliqAI Recruiter pricing for recruitment agencies, executive search firms and in-house talent acquisition teams. Every plan includes free monthly AI credits."
 };
 
 function SegmentPanel({ segment }: { segment: PricingSegment }) {

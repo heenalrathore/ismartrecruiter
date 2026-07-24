@@ -125,7 +125,7 @@ export function DemoForm() {
       </Button>
 
       <p className="text-xs text-ink-500">
-        By submitting, you agree to be contacted about iSmartRecruit. No credit card required.
+        By submitting, you agree to be contacted about ObliqAI Recruiter. No credit card required.
       </p>
     </form>
   );

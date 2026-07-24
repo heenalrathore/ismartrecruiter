@@ -1,4 +1,4 @@
-# iSmartRecruit Replica
+# ObliqAI Recruiter Replica
 
 A structural and visual replica of [ismartrecruit.com](https://www.ismartrecruit.com) — an AI-first recruitment software marketing site — built with Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS and Framer Motion.
 
@@ -6,7 +6,7 @@ A structural and visual replica of [ismartrecruit.com](https://www.ismartrecruit
 
 ## Phase 7 — Pixel-match pass
 
-The homepage and all inner pages were re-skinned to the real iSmartRecruit 2.0 look: the blue→purple→magenta gradient hero with the flying Aimi mascot and audience pill-tabs, amber / gradient CTAs, the dark MCP announcement bar, a dark on-brand footer, and three functional front-end widgets — the Aimi chat bubble, the floating CTA rail, and a cookie-consent banner (persisted in `localStorage`). Design tokens live in [`tailwind.config.ts`](tailwind.config.ts); the hero is [`src/components/marketing/home-hero.tsx`](src/components/marketing/home-hero.tsx) and the shared inner-page hero is [`src/components/marketing/page-hero.tsx`](src/components/marketing/page-hero.tsx).
+The homepage and all inner pages were re-skinned to the ObliqAI Recruiter look: the blue→purple→magenta gradient hero with the flying Aimi mascot and audience pill-tabs, amber / gradient CTAs, the dark MCP announcement bar, a dark on-brand footer, and three functional front-end widgets — the Aimi chat bubble, the floating CTA rail, and a cookie-consent banner (persisted in `localStorage`). Design tokens live in [`tailwind.config.ts`](tailwind.config.ts); the hero is [`src/components/marketing/home-hero.tsx`](src/components/marketing/home-hero.tsx) and the shared inner-page hero is [`src/components/marketing/page-hero.tsx`](src/components/marketing/page-hero.tsx).
 
 See [PROJECT_PLAN.md](PROJECT_PLAN.md) for the full phase-by-phase build plan.
 

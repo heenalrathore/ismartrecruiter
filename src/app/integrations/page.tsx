@@ -10,13 +10,13 @@ import { integrations } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Integrations",
   description:
-    "Connect iSmartRecruit with job boards, email, calendars, messaging, assessment tools and AI platforms including ChatGPT and Claude."
+    "Connect ObliqAI Recruiter with job boards, email, calendars, messaging, assessment tools and AI platforms including ChatGPT and Claude."
 };
 
 const migrationSteps = [
   {
     title: "Map your data",
-    description: "We review your existing fields and map them to iSmartRecruit — your structure, not ours."
+    description: "We review your existing fields and map them to ObliqAI Recruiter — your structure, not ours."
   },
   {
     title: "Run a test import",

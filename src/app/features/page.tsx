@@ -14,7 +14,7 @@ import type { FeatureBlock } from "@/lib/types";
 export const metadata: Metadata = {
   title: "Features",
   description:
-    "Explore every iSmartRecruit capability: applicant tracking, recruiting CRM, recruitment automation, AI agents, recruitment marketing, reporting and team collaboration."
+    "Explore every ObliqAI Recruiter capability: applicant tracking, recruiting CRM, recruitment automation, AI agents, recruitment marketing, reporting and team collaboration."
 };
 
 const marketingFeatures: readonly FeatureBlock[] = [
@@ -217,7 +217,7 @@ export default function FeaturesPage() {
             <SectionHeader
               className="text-center md:flex-col md:items-center"
               description="The capabilities teams tell us they could not find anywhere else."
-              title="What sets iSmartRecruit apart"
+              title="What sets ObliqAI Recruiter apart"
             />
             <ul className="mt-10 grid gap-3 rounded-2xl border border-ink-200 bg-white p-8 sm:grid-cols-2">
               {differentiators.map((item) => (

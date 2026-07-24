@@ -11,7 +11,7 @@ import { awards, companyStats, contactEmails, officeLocations, testimonials } fr
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "iSmartRecruit builds AI recruitment software trusted by 10,000+ recruiters in 70+ countries, with offices in the US, UK, Mexico and India."
+    "ObliqAI Recruiter builds AI recruitment software trusted by 10,000+ recruiters in 70+ countries, with offices in the US, UK, Mexico and India."
 };
 
 export default function AboutPage() {
@@ -32,7 +32,7 @@ export default function AboutPage() {
           </Reveal>
 
           <Reveal className="mx-auto mt-20 max-w-3xl">
-            <SectionHeader badge="Our story" title="Why we built iSmartRecruit" />
+            <SectionHeader badge="Our story" title="Why we built ObliqAI Recruiter" />
             <div className="mt-6 space-y-5 text-base leading-7 text-ink-600">
               <p>
                 Most recruitment teams run at least two systems that do not talk to each other: an applicant tracking
@@ -40,7 +40,7 @@ export default function AboutPage() {
                 between. The work of keeping those in sync falls on recruiters, and it is the work nobody was hired to do.
               </p>
               <p>
-                iSmartRecruit started as an answer to that: one platform where the ATS and the recruiting CRM share a
+                ObliqAI Recruiter started as an answer to that: one platform where the ATS and the recruiting CRM share a
                 single data layer, so a candidate you sourced two years ago is the same record you are placing today.
               </p>
               <p>
@@ -97,7 +97,7 @@ export default function AboutPage() {
               <div>
                 <SectionHeader
                   badge="On-premise"
-                  description="Run iSmartRecruit inside your own infrastructure, with full control over where candidate data lives. It is one of the few platforms in this category offering it."
+                  description="Run ObliqAI Recruiter inside your own infrastructure, with full control over where candidate data lives. It is one of the few platforms in this category offering it."
                   title="On-premise deployment for enterprise teams"
                 />
               </div>

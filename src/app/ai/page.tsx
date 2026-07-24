@@ -16,7 +16,7 @@ import type { Faq } from "@/lib/types";
 export const metadata: Metadata = {
   title: "AI Capabilities",
   description:
-    "Named AI recruitment agents, semantic candidate matching, generative AI and the MCP Connector for ChatGPT and Claude — built into iSmartRecruit."
+    "Named AI recruitment agents, semantic candidate matching, generative AI and the MCP Connector for ChatGPT and Claude — built into ObliqAI Recruiter."
 };
 
 const aiFaqs: readonly Faq[] = [
@@ -33,7 +33,7 @@ const aiFaqs: readonly Faq[] = [
   {
     question: "What is the MCP Connector?",
     answer:
-      "MCP (Model Context Protocol) links your iSmartRecruit database directly to ChatGPT and Claude. You ask questions in plain language and the assistant queries your live data — no Boolean strings, no filter panels, no exports."
+      "MCP (Model Context Protocol) links your ObliqAI Recruiter database directly to ChatGPT and Claude. You ask questions in plain language and the assistant queries your live data — no Boolean strings, no filter panels, no exports."
   },
   {
     question: "Is my candidate data used to train AI models?",
@@ -118,7 +118,7 @@ export default function AiPage() {
               badge="Capabilities"
               className="mx-auto max-w-3xl text-center md:flex-col md:items-center"
               description="Four AI capabilities that run across sourcing, engagement and hiring."
-              title="The iSmartRecruit AI Orbit"
+              title="The ObliqAI Recruiter AI Orbit"
             />
           </Reveal>
 

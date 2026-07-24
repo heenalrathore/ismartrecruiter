@@ -37,7 +37,7 @@ export default function RecruitmentAgenciesPage() {
         {
           question: "What is the best recruitment software for agencies?",
           answer:
-            "Agencies need an ATS and a CRM working as one system, because candidate delivery and client business development are the same business. iSmartRecruit runs both on a shared data layer with AI sourcing and automation included."
+            "Agencies need an ATS and a CRM working as one system, because candidate delivery and client business development are the same business. ObliqAI Recruiter runs both on a shared data layer with AI sourcing and automation included."
         },
         {
           question: "How does the AI sourcing agent work?",

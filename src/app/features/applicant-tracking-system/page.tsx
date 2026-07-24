@@ -42,7 +42,7 @@ export default function ApplicantTrackingPage() {
         {
           question: "How is an ATS different from a recruitment CRM?",
           answer:
-            "An ATS manages candidates against active jobs — the hiring process itself. A CRM manages long-term relationships with candidates and clients whether or not a role is open right now. iSmartRecruit runs both on one shared data layer."
+            "An ATS manages candidates against active jobs — the hiring process itself. A CRM manages long-term relationships with candidates and clients whether or not a role is open right now. ObliqAI Recruiter runs both on one shared data layer."
         },
         {
           question: "Does the ATS parse resumes automatically?",

@@ -71,7 +71,7 @@ export function HomeHero() {
         <Reveal className="relative mt-14 flex justify-center" delay={0.15}>
           <div className="hero-halo relative">
             <Image
-              alt="Aimi, the iSmartRecruit AI assistant"
+              alt="Aimi, the ObliqAI Recruiter AI assistant"
               className="h-auto w-[210px] animate-float drop-shadow-2xl sm:w-[280px] md:w-[320px]"
               height={393}
               priority

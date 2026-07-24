@@ -198,7 +198,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <SectionHeader
-              badge="Why iSmartRecruit"
+              badge="Why ObliqAI Recruiter"
               className="mx-auto max-w-3xl text-center md:flex-col md:items-center"
               description="Built to close placements, with AI in the workflow from sourcing through offer signing — not bolted on afterwards."
               title="Not all recruitment software is built the same"
@@ -208,7 +208,7 @@ export default function HomePage() {
           <Reveal className="mt-14" delay={0.1}>
             <div className="overflow-x-auto rounded-2xl border border-ink-200 bg-white">
               <table className="w-full min-w-[720px] border-collapse text-left">
-                <caption className="sr-only">How iSmartRecruit compares to traditional and competing systems</caption>
+                <caption className="sr-only">How ObliqAI Recruiter compares to traditional and competing systems</caption>
                 <thead>
                   <tr className="border-b border-ink-200 bg-ink-50">
                     <th className="px-6 py-4 text-sm font-semibold text-ink-900" scope="col">
@@ -221,7 +221,7 @@ export default function HomePage() {
                       Competitors with &ldquo;AI&rdquo;
                     </th>
                     <th className="bg-brand-50 px-6 py-4 text-sm font-bold text-brand-700" scope="col">
-                      iSmartRecruit 2.0
+                      ObliqAI Recruiter
                     </th>
                   </tr>
                 </thead>

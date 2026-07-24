@@ -20,16 +20,16 @@ import type {
 } from "@/lib/types";
 
 export const siteConfig = {
-  name: "iSmartRecruit",
+  name: "ObliqAI Recruiter",
   tagline: "AI Recruitment Software",
-  url: "https://www.ismartrecruit.com",
+  url: "https://obliqairecruiter.vercel.app",
   description:
     "AI recruitment software for search specialists, recruiters and talent acquisition teams. ATS, Recruiting CRM and AI on one platform."
 } as const;
 
 export const announcement = {
   emoji: "🚀",
-  text: "iSmartRecruit MCP Is Now Live! Search, Compare & Analyse Candidates in ChatGPT & Claude",
+  text: "ObliqAI Recruiter MCP Is Now Live! Search, Compare & Analyse Candidates in ChatGPT & Claude",
   linkLabel: "Learn More",
   href: "/ai#mcp"
 } as const;
@@ -46,7 +46,7 @@ export const floatingCtas = [
 export const chatWidget = {
   agent: "Aimi",
   greeting:
-    "Hi 👋 I'm Aimi! Welcome to iSmartRecruit 2.0. I'm here to help you find the best hiring solution for your team. What would you like to explore?",
+    "Hi 👋 I'm Aimi! Welcome to ObliqAI Recruiter. I'm here to help you find the best hiring solution for your team. What would you like to explore?",
   quickReplies: [
     { label: "Explore AI Agents", href: "/ai" },
     { label: "Book a Demo", href: "/demo" },
@@ -57,7 +57,7 @@ export const chatWidget = {
 } as const;
 
 export const cookieNotice = {
-  text: "iSmartRecruit uses cookies to improve your experience on our site. Before you continue, let us know you're okay with our use of cookies, in accordance with our Privacy Policy.",
+  text: "ObliqAI Recruiter uses cookies to improve your experience on our site. Before you continue, let us know you're okay with our use of cookies, in accordance with our Privacy Policy.",
   acceptLabel: "Accept Cookies"
 } as const;
 
@@ -134,13 +134,13 @@ export const languages = ["EN", "ES", "DE", "FR"] as const;
 /* ------------------------------------ Hero ------------------------------------- */
 
 export const heroContent = {
-  badge: "iSmartRecruit 2.0",
+  badge: "ObliqAI Recruiter",
   headline: "AI Recruitment Software for Search Specialists, Recruiters & Talent Acquisition Teams",
   subheadline:
-    "10,000+ search specialists, recruiters & TA teams trust iSmartRecruit in 70+ countries.",
+    "10,000+ search specialists, recruiters & TA teams trust ObliqAI Recruiter in 70+ countries.",
   socialProof: {
     highlight: "10,000+ search specialists, recruiters & TA teams",
-    rest: "trust iSmartRecruit in 70+ countries"
+    rest: "trust ObliqAI Recruiter in 70+ countries"
   },
   primaryCta: { label: "Get a Demo", href: "/demo" },
   secondaryCta: { label: "Explore AI Capabilities", href: "/ai" },
@@ -542,10 +542,10 @@ export const homeFaqs = [
   {
     question: "What is the best AI recruitment software for agencies and HR teams in 2026?",
     answer:
-      "iSmartRecruit combines AI candidate matching, CV parsing and a unified ATS + CRM in one platform. Rather than bolting AI onto an older system, matching, sourcing and screening are built into the workflow, which is what agencies and in-house teams tell us makes the difference day to day."
+      "ObliqAI Recruiter combines AI candidate matching, CV parsing and a unified ATS + CRM in one platform. Rather than bolting AI onto an older system, matching, sourcing and screening are built into the workflow, which is what agencies and in-house teams tell us makes the difference day to day."
   },
   {
-    question: "Does iSmartRecruit include both an ATS and a Recruitment CRM?",
+    question: "Does ObliqAI Recruiter include both an ATS and a Recruitment CRM?",
     answer:
       "Yes. Both run on a single shared data layer from one workspace, so candidate records, client relationships and job pipelines never fall out of sync — no syncing between two tools, no duplicate data entry."
   },
@@ -557,18 +557,18 @@ export const homeFaqs = [
   {
     question: "Which recruitment software is best for executive search firms?",
     answer:
-      "Executive search needs market mapping, off-limits tracking, passive candidate research and branded client presentations. iSmartRecruit ships all four, plus a dedicated executive research agent and client portals for sharing shortlists."
+      "Executive search needs market mapping, off-limits tracking, passive candidate research and branded client presentations. ObliqAI Recruiter ships all four, plus a dedicated executive research agent and client portals for sharing shortlists."
   },
   {
-    question: "How does iSmartRecruit's AI differ from Clockwork, Cluen, Invenias, Bullhorn or Vincere?",
+    question: "How does ObliqAI Recruiter's AI differ from Clockwork, Cluen, Invenias, Bullhorn or Vincere?",
     answer:
-      "The main difference is that AI is integrated rather than bolted on, and iSmartRecruit was an early adopter of MCP for natural-language database access. Setup is also simpler — most teams are live in days rather than months, with data migration and onboarding included."
+      "The main difference is that AI is integrated rather than bolted on, and ObliqAI Recruiter was an early adopter of MCP for natural-language database access. Setup is also simpler — most teams are live in days rather than months, with data migration and onboarding included."
   }
 ] satisfies readonly Faq[];
 
 export const pricingFaqs = [
   {
-    question: "How is iSmartRecruit priced?",
+    question: "How is ObliqAI Recruiter priced?",
     answer:
       "Pricing is per user per month and depends on your recruitment type, team size and the modules you need. Because agency and in-house needs differ so much, we quote each team individually rather than publishing a single list price."
   },
@@ -598,7 +598,7 @@ export const pricingFaqs = [
       "Yes, for enterprise teams. It is one of the few platforms in this category offering full control over your own data and infrastructure, which matters for regulated industries and government work."
   },
   {
-    question: "Is iSmartRecruit GDPR compliant?",
+    question: "Is ObliqAI Recruiter GDPR compliant?",
     answer:
       "Yes. Consent management, data encryption, audit trails, retention rules and a right-to-be-forgotten workflow are built in rather than added as an afterthought."
   },
@@ -848,7 +848,7 @@ export const blogPosts = [
     summary: "Replacing an underperforming ATS with AI screening across five continents, and what the numbers looked like after.",
     readTime: "7 min",
     date: "21 Jun 2026",
-    author: "iSmartRecruit Team"
+    author: "ObliqAI Recruiter Team"
   },
   {
     title: "Market mapping for retained search: a working template",
@@ -897,13 +897,13 @@ export const officeLocations = [
 ] satisfies readonly OfficeLocation[];
 
 export const contactEmails = [
-  { label: "Support", email: "support@ismartrecruit.com" },
-  { label: "Sales", email: "sales@ismartrecruit.com" },
-  { label: "Partnership", email: "partnerships@ismartrecruit.com" }
+  { label: "Support", email: "support@obliqairecruiter.com" },
+  { label: "Sales", email: "sales@obliqairecruiter.com" },
+  { label: "Partnership", email: "partnerships@obliqairecruiter.com" }
 ] as const;
 
 export const companyStats = [
-  { value: "10,000+", label: "Recruiters using iSmartRecruit" },
+  { value: "10,000+", label: "Recruiters using ObliqAI Recruiter" },
   { value: "70+", label: "Countries served" },
   { value: "4.8/5", label: "Average review rating" },
   { value: "12+", label: "Years in recruitment tech" }

@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "Blog & Knowledge Hub",
   description:
-    "Recruitment insights, hiring guides, case studies and product updates from the iSmartRecruit team."
+    "Recruitment insights, hiring guides, case studies and product updates from the ObliqAI Recruiter team."
 };
 
 type BlogPageProps = {
