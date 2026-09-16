@@ -1,4 +1,4 @@
-# ObliqAI Recruiter Replica
+# ObliqAI Recruiter 
 
 A structural and visual replica of [ismartrecruit.com](https://www.ismartrecruit.com) — an AI-first recruitment software marketing site — built with Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS and Framer Motion.
 
